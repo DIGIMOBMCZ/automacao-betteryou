@@ -33,7 +33,9 @@ struct Palco {
     Peca& p = ov.add(mancha({P(0, -52), P(-18, -25), P(-26, -2), P(-18, 18), P(0, 26), P(18, 18), P(26, -2), P(18, -25)}), hex(0xe2502f), 0); p.volume = 8 * k; ov.risco(oval(c, 9.5f * k, 9.5f * k), {1, 1, 1});
   }
   static std::string limpa(std::string s) { while (!s.empty() && (s.back() == '.' || s.back() == ',' || s.back() == ':')) s.pop_back(); return s; }
-  void aviso() { letra("Exemplo ilustrativo.", {540, -1195}, 27, {1, 1, 1}); letra("Sujeito a análise de crédito.", {540, -1236}, 27, {1, 1, 1}); }
+  void aviso() {   // faixa escura: o aviso precisa ser lido sobre qualquer fundo
+    ov.risco(caixa2({540, -1220}, 292, 44, 16), hex(0x14202e)).alfa = .94f; const char* s[2] = {"Exemplo ilustrativo.", "Sujeito a análise de crédito."}; for (int i = 0; i < 2; i++) ov.risco(f.texto(s[i], {540, -1201.f - 39 * i}, 25), {1, 1, 1});
+  }
   void legenda() {
     struct Bl { std::vector<Palavra> w; }; std::vector<Bl> bl;
     static const std::vector<std::string> solta{"a", "o", "e", "é", "de", "do", "da", "no", "na", "um", "uma", "que", "até", "por", "me", "seu", "tua", "Só"}, num{"dois", "três", "quatro", "cinco", "dez", "mil", "cem", "duzentos", "trezentos"};

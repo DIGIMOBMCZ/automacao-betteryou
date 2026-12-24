@@ -85,9 +85,18 @@ inline Desenho nilo(const PoseNilo& o) {
     { V2 c = g(K({-9.6f, 49})); d.risco(oval(c, 1.4f, 3.4f, {}, 20), {1, 1, 1}); } }
     Peca& a = d.add(tubo({om, o.cotD, m + V2{-.5f, -4}}, 5.3f, 4.7f), PELE); a.volume = 2.2f;
     Peca& mg = d.add(tubo({om, mix(om, o.cotD, .5f) + V2{0, .5f}, mix(om, o.cotD, .92f)}, 8.8f, 10.4f), CAMISA); mg.tex = manga(om, o.cotD, -20); mg.volume = 4; mg.projeta = o.chapeu ? std::vector<Forma>{cab, crab} : std::vector<Forma>{cab}; mg.desl = {4, -9};
+    // cotovelo bem dobrado: o antebraço passa na frente da manga, com um punho de tecido na dobra
+    { V2 u = om - o.cotD, v = m - o.cotD; float lu = std::hypot(u.x, u.y), lv = std::hypot(v.x, v.y);
+      if ((u.x * v.x + u.y * v.y) / (lu * lv + .001f) > .35f) {
+        Peca& f = d.add(tubo({mix(o.cotD, m, .10f), mix(o.cotD, m, .55f), m + V2{0, -2}}, 5.2f, 4.7f), PELE); f.volume = 2.2f;
+        Peca& c = d.add(tubo({mix(o.cotD, om, .10f), o.cotD + V2{1, -1}, mix(o.cotD, m, .30f)}, 10.2f, 9.2f), CAMISA); c.tex = manga(om, o.cotD, -20); c.volume = 4; } }
     Peca& pa = d.add(mancha({m + V2{-6, 4}, m + V2{0, 6.5f}, m + V2{6, 4.5f}, m + V2{6.6f, -2}, m + V2{3, -6.5f}, m + V2{-4, -6.5f}, m + V2{-6.8f, -2}}), PELE); pa.volume = 2;
     for (int i = 0; i < 3; i++) { V2 b = m + V2{-5.4f, 3.2f - i * 3.1f}; Peca& f = d.add(tubo({b, b + V2{4.5f, .8f}, b + V2{8.6f, .1f}}, 1.75f, 1.65f), PELE, 2.6f); f.volume = .8f; }
     Peca& po = d.add(tubo({m + V2{5.8f, -3.5f}, m + V2{5.2f, 1.5f}, m + V2{1.5f, 5.6f}}, 1.95f, 1.8f), PELE, 2.6f); po.volume = .8f; }
-  if (o.aponta) { V2 m = o.maoE; Peca& p = d.add(mancha({m + V2{-10, 3}, m + V2{-3, 9}, m + V2{6, 8}, m + V2{10, 1}, m + V2{6, -8}, m + V2{-4, -9}, m + V2{-10, -4}}), PELE); p.volume = 2.4f; for (int i = 0; i < 2; i++) d.risco(tubo({m + V2{-9.f + 1.5f * i, -1.f - 4 * i}, m + V2{-3, -2.f - 3.4f * i}}, .45f, .3f)); { Peca& t = d.add(tubo({m + V2{8, -3}, m + V2{9, 4}, m + V2{6, 10}}, 2.6f, 2.3f), PELE, 2.6f); t.volume = 1; } { Peca& q = d.add(oval(m + V2{-1, 3}, 5.4f, 5.6f), PELE); q.volume = 1.6f; d.risco(oval(m + V2{-1.2f, 4.2f}, 2.7f, 2.3f), hex(0xf6d6cc)); } }
+  if (o.aponta) {   // punho com o indicador esticado para cima
+    V2 m = o.maoE; { Peca& p = d.add(tubo({m + V2{-3.2f, 2}, m + V2{-4.4f, 12}, m + V2{-5.4f, 21}}, 2.9f, 2.5f), PELE); p.volume = 1.2f; }
+    { Peca& p = d.add(mancha({m + V2{-7, 5}, m + V2{0, 7.2f}, m + V2{6.8f, 5}, m + V2{7.2f, -2}, m + V2{3.4f, -7}, m + V2{-4, -7}, m + V2{-7.4f, -2}}), PELE); p.volume = 2; }
+    for (int k = 0; k < 3; k++) { V2 b = m + V2{5.6f, 3.6f - k * 3.3f}; Peca& p = d.add(tubo({b, b + V2{-4, .7f}, b + V2{-7.4f, .1f}}, 1.85f, 1.75f), PELE, 2.6f); p.volume = .8f; }
+    { Peca& p = d.add(tubo({m + V2{-6.4f, -3.4f}, m + V2{-4.2f, 1.6f}, m + V2{.6f, 3.4f}}, 2, 1.85f), PELE, 2.6f); p.volume = .8f; } }
   return d;
 }

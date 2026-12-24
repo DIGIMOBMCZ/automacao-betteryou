@@ -50,7 +50,7 @@ inline std::vector<Plano> lista(const Tempos& T) {
         float u = disparaEDeriva(t, D); P.cam = misto({{-.40f, 6.45f, -2.85f}, 0, -7, 55}, {{-.12f, 7.45f, -3.75f}, 0, -20.5f, 55}, .8f * u + .2f * t / D);
         PoseDono o; o.brinde = mola(t - .1f); o.cabeca = 5 + 3 * std::sin(t * 6); o.corpo = 1.5f * std::sin(t * 6); o.abre = 1 + .12f * std::sin(t * 22); P.ator(dono(o), {-.42f, 5, -.75f}, .32f, 0, {1, 1 + .012f * std::sin(t * 12)});
         // Nilo, pequenino, na calçada lá embaixo
-        PoseNilo p = parado(ASSUSTADO); P.vida(p); float w = std::sin(t * 17); p.maoD = {42, 158 + 9 * w}; p.cotD = {46, 116}; p.maoE = PEND_E; p.rosto.olhar = {-1.6f, 3}; p.cabeca = 6; float pu = std::fabs(std::sin(t * 8.5f)); P.ator(nilo(p), {.92f, .10f * pu, 13.6f}, .35f, 0, {1, 1}, 1.35f);
+        PoseNilo p = parado(ASSUSTADO); P.vida(p); float w = std::sin(t * 17); p.maoD = {42, 158 + 9 * w}; p.cotD = {46, 116}; p.maoE = PEND_E; p.rosto.olhar = {-1.6f, 3}; p.cabeca = 6; float pu = std::fabs(std::sin(t * 8.5f)); P.ator(nilo(p), {1.75f, .10f * pu, 14.6f}, .35f, 0, {1, 1}, 1.45f); P.selo("O DONO", {395, -545}, 84, hex(0xf6bd27), -4, mola(t - .28f));
       });
 
   // 5a. Maceió vista do alto
@@ -85,7 +85,7 @@ inline std::vector<Plano> lista(const Tempos& T) {
   // 7b. Preso na porta giratória
   add(T.w(7, 2), [](Palco& P) { fachadaBanco(P.c.malha, P.M, P.N); },
       [](Palco& P, float t, float D) {
-        float u = disparaEDeriva(t, D), g = 290 * t + 45 * t * t; P.cam = misto({{-.35f, 1.35f, .55f}, 5, .5f, 55}, {{.30f, 1.20f, 1.35f}, -4.5f, .5f, 55}, .35f * u + .65f * t / D); P.cam.o.y += .012f * std::sin(t * 31);
+        float u = disparaEDeriva(t, D), g = -43 + 360 * (suave(.22f, 1.12f, t) + suave(1.38f, 2.25f, t)); P.cam = misto({{-.35f, 1.35f, .55f}, 5, .5f, 55}, {{.30f, 1.20f, 1.35f}, -4.5f, .5f, 55}, .35f * u + .65f * t / D); P.cam.o.y += .012f * std::sin(t * 31);
         Malha& b = P.c.movel; { Lugar l(b, mover(0, 0, 4.9f)); portaGiratoria(b, P.M, -g); }
         auto roda = [&](float fase, float r) { float a = g * PI / 180 + fase; return V3{r * std::sin(a), .032f, 4.9f - r * std::cos(a)}; }; auto vira = [&](float fase) { return .86f + .14f * std::fabs(std::cos(g * PI / 180 + fase)); };
         PoseNilo p = parado(ASSUSTADO); P.vida(p); float w = t * 22; p.maoD = {38, 146 + 10 * std::sin(w)}; p.cotD = {46, 112}; p.maoE = {-38, 146 - 10 * std::sin(w)}; p.cotE = {-46, 112}; p.peE = {-14, max(0.f, 13 * std::sin(w))}; p.peD = {15, max(0.f, -13 * std::sin(w))}; p.cabeca = 6 * std::sin(w * .5f); p.rosto.olhar = {2.2f * std::sin(w * .4f), .5f};
@@ -98,7 +98,7 @@ inline std::vector<Plano> lista(const Tempos& T) {
         const float B = .30f; float q = t - B, u = disparaEDeriva(t, D); P.c.mats[P.N.tela].img = P.N.telas[3]; P.cam = misto({{-.02f, 1.55f, -.45f}, 0, -5, 55}, {{.02f, 1.52f, .12f}, 0, -5.5f, 55}, .5f * u + .5f * t / D); P.cam.pitch += impacto(q, 2.2f); P.cam.o.y += impacto(q, .05f);
         float sus = q > 0 ? std::exp(-q * 3.2f) : 0, pu = q > 0 ? std::sin(PI * clampf(q / .34f)) : 0; PoseNilo p = parado(q > 0 && q < .62f ? ASSUSTADO : DESCONFIADO); P.vida(p); p.rosto.olhar = {1.6f, q > 0 ? -1.4f : 2.2f}; p.cabeca = -3 + 9 * sus; p.maoD = {24, 108 + 38 * sus}; p.cotD = {43, 92 + 14 * sus}; p.maoE = {-30, 100 + 46 * sus}; p.cotE = {-45, 92 + 14 * sus}; P.ator(nilo(p), {-.40f - .05f * sus, .13f * pu, 3.18f}, .3f, 4 * sus, {1 - .04f * pu, 1 + .06f * pu});
         Malha& b = P.c.movel; float y = q < 0 ? .78f + 1.9f * (1 - (t / B) * (t / B)) : .78f; { Lugar l(b, mover(.30f, y, 2.45f) * girarZ(q < 0 ? 12 * (1 - t / B) : 5 * impacto(q, 1)) * girarY(-7) * escala(1.05f, 1.05f * (1 - (q > 0 ? .10f * std::exp(-q * 9) * std::cos(q * 40) : -.05f)), 1.05f)); calculadora(b, P.N); }
-        for (int i = 0; i < 9; i++) { float h = q > 0 ? max(0.f, (1.7f + hash(i, 1)) * q - 4.9f * q * q) : 0, e = min(max(q, 0.f), .5f); Lugar l(b, mover(-.45f + .12f * i + (hash(i, 2) - .5f) * .5f * e, .782f + h, 2.22f + .1f * hash(i, 3)) * girarX(h > 0 ? q * 900 : 0)); moeda(b, P.N, .04f); }
+        for (int i = 0; i < 9; i++) { float h = q > 0 ? max(0.f, (1.7f + hash(i, 1)) * q - 4.9f * q * q) : 0, e = min(max(q, 0.f), .5f); Lugar l(b, mover(-.45f + .12f * i + (hash(i, 2) - .5f) * .14f * e, .782f + h, 2.20f + .16f * hash(i, 3)) * girarX(h > 0 ? q * 900 : 0)); moeda(b, P.N, .04f); }
       });
 
   // 9. Renda 4.000 vira parcela de até 1.200
@@ -109,14 +109,14 @@ inline std::vector<Plano> lista(const Tempos& T) {
         PoseNilo p = parado(par ? FELIZ : NEUTRO); P.vida(p); float s = mola(t - tP); p.rosto.sobrAnt = NEUTRO; p.rosto.mist = par ? clampf(s) : 1; p.rosto.olhar = {1.7f, .2f}; p.cabeca = -7 - 3 * s; p.corpo = -1; p.maoD = {17, 111 + 2 * std::sin(t * 9)}; p.cotD = {42, 92}; p.maoE = {-20, 132 * clampf(s) + 104 * (1 - clampf(s))}; p.cotE = {-44, 100}; P.ator(nilo(p), {-.44f, .03f * std::fabs(std::sin(t * 5)) * (par ? 1 : 0), 3.12f});
         Malha& b = P.c.movel; float pu = std::exp(-max(0.f, t - tV) * 8) * (t >= tV) + std::exp(-max(0.f, t - tP) * 8) * par; Lugar l(b, mover(.38f, .78f, 2.42f) * girarY(-7) * girarZ(1.5f * std::sin(t * 5)) * escala(1.05f + .05f * pu, 1.05f + .05f * pu, 1.05f)); calculadora(b, P.N);
         V3 br{1, 1, 1}, ou = hex(0xf6bd27); float s2 = mola(t - tV + .04f);
-        V2 a1{695, -418}, a2{695, -516};
-        if (!par) { P.selo("RENDA", a1, 50, br, 0, mola(t - .34f)); P.selo("R$ 4.000", a2, 92, br, -2, mola(t - .38f)); }
-        else { P.selo("PARCELA ATÉ", a1, 50, br, 0, mola(t - tP)); if (t >= tV - .04f) P.selo("R$ 1.200", a2, 104, ou, -2, s2); else P.selo("30% da renda", a2, 56, br, 0, mola(t - tP - .06f)); }
+        V2 a1{640, -318}, a2{610, -430};
+        if (!par) { P.selo("RENDA", a1, 42, br, 0, mola(t - .34f)); P.selo("R$ 4.000", a2, 86, br, -2, mola(t - .38f)); }
+        else { P.selo("PARCELA ATÉ", a1, 42, br, 0, mola(t - tP)); if (t >= tV - .04f) P.selo("R$ 1.200", a2, 92, ou, -2, s2); else P.selo("30% da renda", a2, 56, br, 0, mola(t - tP - .06f)); }
         P.aviso();
       }); }
 
   // 10. Trinta por cento: 3 fatias de 10
-  add(T.c[9].i, [](Palco& P) { mundoCozinha(P); mesaPosta(P); Lugar l(P.c.malha, mover(0, .784f, 2.48f)); P.c.malha.novoObjeto(); P.c.malha.mat = P.N.xadrez; P.c.malha.caixa({0, 0, 0}, {.60f, .006f, .40f}, .004f, 1); },
+  add(T.c[9].i, [](Palco& P) { mundoCozinha(P, false); mesaPosta(P); Lugar l(P.c.malha, mover(0, .784f, 2.48f)); P.c.malha.novoObjeto(); P.c.malha.mat = P.N.xadrez; P.c.malha.caixa({0, 0, 0}, {.60f, .006f, .40f}, .004f, 1); },
       [](Palco& P, float t, float D) {
         float u = disparaEDeriva(t, D); P.cam = misto({{-.10f, 1.56f, -.05f}, 1, -9, 55}, {{.0f, 1.56f, .38f}, 0, -11, 55}, .5f * u + .5f * t / D);
         PoseNilo p = parado(FELIZ); P.vida(p); p.rosto.olhar = {2.0f, -.4f}; p.cabeca = -5 + 3 * std::sin(t * 6); p.maoD = {40, 118}; p.cotD = {44, 92}; p.maoE = {-27, 72}; p.cotE = {-47, 91}; P.ator(nilo(p), {-.47f, .04f * std::fabs(std::sin(t * 6)), 3.28f});
@@ -127,8 +127,8 @@ inline std::vector<Plano> lista(const Tempos& T) {
   // 11. Assina tremendo
   add(T.c[10].i, [](Palco& P) { mundoCozinha(P); mesaPosta(P); Malha& b = P.c.malha; Lugar l(b, mover(-.05f, .786f, 2.42f) * girarY(-3) * girarX(90)); b.novoObjeto(); b.mat = P.N.contrato; retangulo(b, 0, 0, 0, .24f, .32f, 1); },
       [](Palco& P, float t, float D) {
-        float u = disparaEDeriva(t, D), q = suave(.05f, D * .86f, t); P.cam = misto({{.0f, 1.80f, 1.66f}, 0, -57, 55}, {{.0f, 1.62f, 1.70f}, 0, -57.5f, 55}, .5f * u + .5f * t / D); P.cam.o.x += .0015f * std::sin(t * 70);
-        auto pt = [](float s) { float x = -.005f + .165f * s; return V3{x, .790f, 2.215f + .022f * std::sin(s * 23) * (1 - .4f * s) + .010f * std::sin(s * 51)}; }; std::vector<V3> r; int n = 2 + (int)(q * 70); for (int i = 0; i <= n; i++) r.push_back(pt(q * i / n)); Malha& b = P.c.movel; b.novoObjeto(); b.mat = P.M.navy; b.tubo(r, [](float) { return .0032f; }, 6);
+        float u = disparaEDeriva(t, D), q = suave(.05f, D * .86f, t); P.cam = misto({{-.01f, 1.80f, 1.62f}, 0, -60.5f, 55}, {{-.02f, 1.64f, 1.66f}, 0, -61, 55}, .5f * u + .5f * t / D); P.cam.o.x += .0015f * std::sin(t * 70);
+        auto pt = [](float s) { float x = -.085f + .150f * s; return V3{x, .790f, 2.215f + .022f * std::sin(s * 23) * (1 - .4f * s) + .010f * std::sin(s * 51)}; }; std::vector<V3> r; int n = 2 + (int)(q * 70); for (int i = 0; i <= n; i++) r.push_back(pt(q * i / n)); Malha& b = P.c.movel; b.novoObjeto(); b.mat = P.M.navy; b.tubo(r, [](float) { return .0032f; }, 6);
         V3 f = pt(q); float tr = 2.2f * std::sin(t * 68) + 1.2f * std::sin(t * 97); P.ator(maoCaneta({0, 0}, tr), f, .05f, 0, {1, 1}, .42f); { Lugar l(b, mover(-.36f, .786f, 2.62f)); xicara(b, P.M); }
         for (int i = 0; i < 2; i++) { float k = fractf(t * 1.6f + i * .5f); V2 c{760 + i * 90.f, -560 - 240 * k * k}; Peca& g = P.ov.add(mancha({c + V2{0, 34}, c + V2{-13, 4}, c + V2{-10, -14}, c + V2{0, -20}, c + V2{10, -14}, c + V2{13, 4}}), hex(0x8fd8ee), 0); g.volume = 5; }
       });
@@ -156,7 +156,7 @@ inline std::vector<Plano> lista(const Tempos& T) {
   add(a, [](Palco& P) { orla(P.c, P.M, false); },
       [=](Palco& P, float t, float D) {
         float u = disparaEDeriva(t, D), s = mola(t - tM); P.cam = misto({{.28f, 1.12f, -.75f}, -3, 1.5f, 55}, {{-.06f, 1.20f, -.10f}, 1.0f, 1.6f, 55}, .45f * u + .55f * t / D);
-        PoseNilo p; p.temChave = true; P.vida(p); p.maoD = {47 + 2 * std::sin(t * 7), 128 + 3 * std::sin(t * 7)}; p.cotD = {46, 98}; p.chave = -13 + 12 * std::sin(t * 7); p.aponta = t > tM; p.maoE = mix(V2{-27, 72}, V2{-37, 112 + 3 * std::sin(t * 7)}, clampf(s)); p.cotE = mix(V2{-47, 91}, V2{-49, 92}, clampf(s)); float pu = std::sin(PI * clampf((t - tM) / .3f)); P.ator(nilo(p), {.08f, .05f * pu, 3.2f}, .3f, 0, {1 - .03f * pu, 1 + .03f * pu});
+        PoseNilo p; p.temChave = true; P.vida(p); p.maoD = {47 + 2 * std::sin(t * 7), 128 + 3 * std::sin(t * 7)}; p.cotD = {46, 98}; p.chave = -13 + 12 * std::sin(t * 7); p.aponta = t > tM; p.maoE = mix(V2{-27, 72}, V2{-49, 134 + 3 * std::sin(t * 9)}, clampf(s)); p.cotE = mix(V2{-47, 91}, V2{-46, 98}, clampf(s)); float pu = std::sin(PI * clampf((t - tM) / .3f)); P.ator(nilo(p), {.08f, .05f * pu, 3.2f}, .3f, 0, {1 - .03f * pu, 1 + .03f * pu});
         PoseCaramelo c; c.rabo = 4 * std::sin(t * 18); c.pisca = P.pisca(1.2f); c.cabeca = 6 + 5 * std::sin(t * 3); P.ator(caramelo(c), {.70f, 0, 3.6f}, .26f);
         if (s > .02f) { V2 o{345, -500}; T2 g = giro(-5 + 2 * std::sin(t * 5), o, {}, s); { Peca& q = P.ov.add(poli({o + V2{20, -60}, o + V2{100, -60}, o + V2{112, -132}}, g), {1, 1, 1}, 0); q.volume = 4; } { Peca& q = P.ov.add(caixa2(o, 222, 78, 44, g), {1, 1, 1}, 0); q.volume = 9; } P.ov.risco(P.f.texto("DIRECT", o + V2{50, 0}, 58, g), hex(0xe2502f)); { V2 k = o + V2{-152, 0}; P.ov.risco(poli({k + V2{-34, 6}, k + V2{36, 34}, k + V2{10, -36}, k + V2{-4, -8}}, g), hex(0x2f4a86)); P.ov.risco(tubo({k + V2{-3, -7}, k + V2{34, 32}}, 2.5f, 2.5f, g), {1, 1, 1}); } }
       }); }

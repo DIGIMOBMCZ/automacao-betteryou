@@ -32,7 +32,7 @@ def ronco(d=.9): t = tt(d); s = 2 * ((t * (62 + 8 * np.sin(np.pi * t / d))) % 1)
 def mar(d): t = tt(d); return norma(fade(banda(ruido(d), 250, 3000) * (.45 + .55 * np.sin(np.pi * t / d) ** 2), .15, .3))
 def gaivota(): d = .30; t = tt(d); f = 1500 + 700 * np.sin(np.pi * t / d); return norma(fade(np.sin(2 * np.pi * np.cumsum(f) / SR + 1.2 * np.sin(2 * np.pi * np.cumsum(f * .5) / SR)) * np.sin(np.pi * t / d), .02, .05))
 def tacas(): return sino([(2093, 1), (3140, .6), (4410, .5), (5605, .3)], .9, 5)
-def giro(d): t = tt(d); w = (290 * t + 45 * t * t) / 90 * 2 * np.pi; return norma(fade(banda(ruido(d), 260, 1500) * (.35 + .65 * (.5 + .5 * np.sin(w)) ** 3), .05, .08))
+def giro(d): t = tt(d); sv = lambda a, b: (lambda k: k * k * (3 - 2 * k))(np.clip((t - a) / (b - a), 0, 1)); w = 4 * (sv(.22, 1.12) + sv(1.38, 2.25)) * 2 * np.pi; return norma(fade(banda(ruido(d), 260, 1500) * (.35 + .65 * (.5 + .5 * np.sin(w)) ** 3), .05, .08))
 
 fx = np.zeros((N + SR, 2)); lista = []
 def poe(nome, x, t, db, pan=0):   # pan -1..1
