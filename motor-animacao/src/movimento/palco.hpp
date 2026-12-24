@@ -33,6 +33,10 @@ struct Palco {
     Peca& p = ov.add(mancha({P(0, -52), P(-18, -25), P(-26, -2), P(-18, 18), P(0, 26), P(18, 18), P(26, -2), P(18, -25)}), hex(0xe2502f), 0); p.volume = 8 * k; ov.risco(oval(c, 9.5f * k, 9.5f * k), {1, 1, 1});
   }
   static std::string limpa(std::string s) { while (!s.empty() && (s.back() == '.' || s.back() == ',' || s.back() == ':')) s.pop_back(); return s; }
+  void capa(std::string s) {   // CAPA="LINHA 1|LINHA 2|...": título no lugar da legenda; linhas pares em dourado
+    std::vector<std::string> l; for (size_t i; (i = s.find('|')) != std::string::npos; s = s.substr(i + 1)) l.push_back(s.substr(0, i)); l.push_back(s); float y = -1130;
+    for (size_t i = 0; i < l.size(); i++) { float a = min(150.f, 100 * 880 / larg(l[i], 100)); y -= a * .62f; selo(l[i], {540, y}, a, i & 1 ? V3{1, 1, 1} : hex(0xf6bd27), -2, 1); y -= a * .62f + 14; }
+  }
   void aviso() {   // faixa escura: o aviso precisa ser lido sobre qualquer fundo
     ov.risco(caixa2({540, -1220}, 292, 44, 16), hex(0x14202e)).alfa = .94f; const char* s[2] = {"Exemplo ilustrativo.", "Sujeito a análise de crédito."}; for (int i = 0; i < 2; i++) ov.risco(f.texto(s[i], {540, -1201.f - 39 * i}, 25), {1, 1, 1});
   }
@@ -62,7 +66,7 @@ struct Palco {
     int W = H * 9 / 16; cv.o = cam.o; cv.yaw = cam.yaw; cv.pitch = cam.pitch; cv.fov = cam.fov; cv.W = W; cv.H = H; cv.pronta();
     for (auto& a : atores) { V3 q = cv.projeta(a.pe); if (q.z < .2f) continue; a.d.escLinha = H / 1920.f * clampf(a.esc * 3.6f / q.z, .3f, 1.25f); float ppm = cv.f / q.z * a.esc; Boneco b{Imagem(W, H), a.pe, {q.x, q.y}, ppm, a.raio}; a.d.pintar(b.img, {q.x, q.y}, ppm / 100, a.graus, a.defo); c.bonecos.push_back(std::move(b)); }
     Render r(c, cv); Imagem im = r.quadro(); float e = H / 1920.f;
-    pino({92, -320}, 1); letra("Maceió", {134 + larg("Maceió", 36) / 2, -330}, 36, {1, 1, 1}); legenda();
+    pino({92, -320}, 1); letra("Maceió", {134 + larg("Maceió", 36) / 2, -330}, 36, {1, 1, 1}); if (const char* k = std::getenv("CAPA")) capa(k); else legenda();
     ov.escLinha = e; ov.externo = 8; ov.pintar(im, {0, 0}, e); return im;
   }
 };

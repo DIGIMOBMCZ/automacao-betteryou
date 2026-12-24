@@ -14,6 +14,8 @@ python3 ferramentas/qualidade.py video.mp4 videos/<nome> 960
 ```
 Conferência rápida, 3 imagens por plano: `./filme videos/<nome> 640 24 saida/ -1 3`. Refazer só um plano: troque `-1` pelo número dele (começa em 0) e tire o `3`.
 
+Capa: `CAPA="LINHA 1|LINHA 2" ./filme videos/<nome> 1920 24 saida/ 13 4` gera 4 quadros do plano 14 com o título no lugar da legenda; escolha um.
+
 Dependências: g++, libstb-dev, ffmpeg, Python com numpy, scipy, faster-whisper e, para a voz-guia, piper-tts.
 
 ## Onde fica cada coisa
