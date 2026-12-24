@@ -1,0 +1,162 @@
+{
+ "fps": 24,
+ "lead_in_frames": 3,
+ "title": "A noite em Belém",
+ "subtitle": "",
+ "title_plate": "s10",
+ "seconds": 51.955,
+ "shots": [
+  {
+   "shot": "s01",
+   "n": 135,
+   "hi": false,
+   "stamp": "",
+   "line": "L01"
+  },
+  {
+   "shot": "s02",
+   "n": 122,
+   "hi": false,
+   "stamp": "",
+   "line": "L02"
+  },
+  {
+   "shot": "CARD",
+   "n": 43,
+   "line": "CARD"
+  },
+  {
+   "shot": "s03",
+   "n": 69,
+   "hi": false,
+   "stamp": "",
+   "line": "L03"
+  },
+  {
+   "shot": "s04a",
+   "n": 59,
+   "hi": false,
+   "stamp": "",
+   "line": "L04"
+  },
+  {
+   "shot": "s04b",
+   "n": 120,
+   "hi": false,
+   "stamp": "",
+   "line": "L05"
+  },
+  {
+   "shot": "s05",
+   "n": 120,
+   "hi": false,
+   "stamp": "",
+   "line": "L06"
+  },
+  {
+   "shot": "s06a",
+   "n": 68,
+   "hi": false,
+   "stamp": "",
+   "line": "L07"
+  },
+  {
+   "shot": "s06b",
+   "n": 68,
+   "hi": false,
+   "stamp": "",
+   "line": "L07"
+  },
+  {
+   "shot": "s07",
+   "n": 112,
+   "hi": false,
+   "stamp": "",
+   "line": "L08"
+  },
+  {
+   "shot": "s08",
+   "n": 125,
+   "hi": false,
+   "stamp": "",
+   "line": "L09"
+  },
+  {
+   "shot": "s09",
+   "n": 114,
+   "hi": false,
+   "stamp": "",
+   "line": "L10"
+  },
+  {
+   "shot": "s10",
+   "n": 91,
+   "hi": false,
+   "stamp": "",
+   "line": "L11"
+  }
+ ],
+ "lines": [
+  {
+   "id": "L01",
+   "start": 0.5,
+   "dur": 4.792
+  },
+  {
+   "id": "L02",
+   "start": 5.767,
+   "dur": 4.588
+  },
+  {
+   "id": "CARD",
+   "start": 10.705,
+   "card": true
+  },
+  {
+   "id": "L03",
+   "start": 12.63,
+   "dur": 2.392
+  },
+  {
+   "id": "L04",
+   "start": 15.496,
+   "dur": 1.991
+  },
+  {
+   "id": "L05",
+   "start": 17.962,
+   "dur": 4.51
+  },
+  {
+   "id": "L06",
+   "start": 22.948,
+   "dur": 4.534
+  },
+  {
+   "id": "L07",
+   "start": 27.956,
+   "dur": 5.209
+  },
+  {
+   "id": "L08",
+   "start": 33.64,
+   "dur": 4.191,
+   "twist": true
+  },
+  {
+   "id": "L09",
+   "start": 38.306,
+   "dur": 4.726
+  },
+  {
+   "id": "L10",
+   "start": 43.507,
+   "dur": 4.29
+  },
+  {
+   "id": "L11",
+   "start": 48.272,
+   "dur": 3.333
+  }
+ ]
+}

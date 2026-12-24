@@ -1,0 +1,129 @@
+{
+ "title": "A noite em Belém",
+ "subtitle": "",
+ "title_plate": "s10",
+ "lines": [
+  {
+   "id": "L01",
+   "text": "Talvez a história mais contada do mundo comece assim: uma jovem grávida, na estrada.",
+   "shots": [
+    "s01"
+   ]
+  },
+  {
+   "id": "L02",
+   "text": "Maria e José saem de Nazaré rumo a Belém. Uns cento e cinquenta quilômetros.",
+   "shots": [
+    "s02"
+   ]
+  },
+  {
+   "id": "CARD",
+   "card": true,
+   "seconds": 1.8
+  },
+  {
+   "id": "L03",
+   "text": "O motivo? Um censo ordenado por Roma.",
+   "shots": [
+    "s03"
+   ]
+  },
+  {
+   "id": "L04",
+   "text": "Em Belém, não há lugar para eles.",
+   "shots": [
+    "s04a"
+   ]
+  },
+  {
+   "id": "L05",
+   "text": "O menino nasce ali mesmo. E o berço é uma manjedoura: o cocho dos animais.",
+   "shots": [
+    "s04b"
+   ]
+  },
+  {
+   "id": "L06",
+   "text": "Os primeiros a saber não são reis. São pastores, acordados no meio da noite.",
+   "shots": [
+    "s05"
+   ]
+  },
+  {
+   "id": "L07",
+   "text": "Depois, chegam magos do Oriente, guiados por uma estrela. Trazem ouro, incenso e mirra.",
+   "shots": [
+    "s06a",
+    "s06b"
+   ]
+  },
+  {
+   "id": "L08",
+   "text": "Só que a Bíblia nunca diz que eram três. Nem que eram reis. E não diz o dia.",
+   "shots": [
+    "s07"
+   ],
+   "twist": true
+  },
+  {
+   "id": "L09",
+   "text": "O vinte e cinco de dezembro só aparece num calendário romano do século quatro.",
+   "shots": [
+    "s08"
+   ]
+  },
+  {
+   "id": "L10",
+   "text": "Dois mil anos depois, mais de dois bilhões de pessoas seguem essa história.",
+   "shots": [
+    "s09"
+   ]
+  },
+  {
+   "id": "L11",
+   "text": "E ela começa sempre igual: com um menino, numa manjedoura.",
+   "shots": [
+    "s10"
+   ]
+  }
+ ],
+ "shots": {
+  "s01": {
+   "note": "A estrada: Maria no burrinho, José a pé com a lanterna, lua enorme"
+  },
+  "s02": {
+   "note": "O mapa de massinha: a rota se desenha de Nazaré a Belém"
+  },
+  "s03": {
+   "note": "O censo: funcionário romano, rolo e moedas"
+  },
+  "s04a": {
+   "note": "Belém à noite: José bate, a porta não abre"
+  },
+  "s04b": {
+   "note": "O menino na manjedoura, luz de Honthorst"
+  },
+  "s05": {
+   "note": "Pastores à noite: a luz no céu acorda o acampamento"
+  },
+  "s06a": {
+   "note": "A caravana dos magos em contraluz, a estrela na frente"
+  },
+  "s06b": {
+   "note": "Ouro, incenso e mirra: três presentes na palha"
+  },
+  "s07": {
+   "note": "Três magos... a câmera recua e a fila não acaba"
+  },
+  "s08": {
+   "note": "O calendário romano: 25 de dezembro aparece talhado na placa"
+  },
+  "s09": {
+   "note": "Um mar de velas: gente de hoje, até o horizonte"
+  },
+  "s10": {
+   "note": "O quadro completo: a câmera recua do berço até a estrela"
+  }
+ }
+}

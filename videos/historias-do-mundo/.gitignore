@@ -1,0 +1,6 @@
+plates/
+preview/
+audio/*.wav
+*.mp4
+__pycache__/
+_imagem.mp4

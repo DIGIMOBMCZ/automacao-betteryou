@@ -1,0 +1,20 @@
+{
+ "serie": "Histórias do mundo",
+ "modelo": "clay-doc",
+ "formato": "9:16, 1080x1920",
+ "duracao_alvo_s": 60,
+ "voz": "ElevenLabs eleven_v4, Israel (Deep Documentary & Storytelling)",
+ "render": {
+  "tam": "720x1280",
+  "spp": 6,
+  "passo": 3
+ },
+ "episodios": [
+  {
+   "n": 1,
+   "tema": "Nascimento de Jesus",
+   "titulo": "A noite em Belém",
+   "status": "prévia aguardando aprovação"
+  }
+ ]
+}

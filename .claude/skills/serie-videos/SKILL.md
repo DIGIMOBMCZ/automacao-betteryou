@@ -74,3 +74,13 @@ só: "Seguimos no mesmo modelo ou trocamos?" Varie abertura e cenas entre episó
 - Nunca publique nem envie o vídeo a lugar nenhum sem o usuário pedir.
 - Nada que gaste créditos pagos (ElevenLabs, Gemini) sem um sim com o custo à vista.
 - Nunca apresente imagem ilustrativa como foto real, nem invente citação.
+
+## clay-doc em vertical (9:16)
+
+O kit original só monta em 16:9. Para vertical, use os dois scripts daqui no lugar de `render.py` e `assemble.py`:
+
+1. `python3 ~/.skills-video/clay-doc/scripts/plan.py PASTA`
+2. `python3 .claude/skills/serie-videos/scripts/render_vertical.py PASTA` (rode ao fundo; retoma de onde parou; prévia rápida: `--saida preview/anim --tam 270x480 --spp 3 --passo 6 --paralelo 4`)
+3. `python3 .claude/skills/serie-videos/scripts/montar_vertical.py PASTA --local "Cidade" --trilha X --efeitos Y`
+
+Sem placa de vídeo, conte com umas 2 horas de render para 60 s. O exemplo `videos/historias-do-mundo/01-nascimento-de-jesus/scene.py` traz túnicas, animais, cenário e os atalhos que cabem na memória (`blob_leve`, `leve`). Mostre a prévia com voz gratuita e o custo da voz paga antes de gerar.
