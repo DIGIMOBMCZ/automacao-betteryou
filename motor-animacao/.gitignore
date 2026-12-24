@@ -1,2 +1,5 @@
 quadro
 !quadro.cpp
+filme
+*.wav
+*.mkv

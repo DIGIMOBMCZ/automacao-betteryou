@@ -13,6 +13,7 @@
 struct T2 {
   float c = 1, s = 0, k = 1; V2 piv{}, d{};
   V2 operator()(V2 p) const { V2 q = (p - piv) * k; return V2{q.x * c - q.y * s, q.x * s + q.y * c} + piv + d; }
+  V2 inv(V2 p) const { V2 q = p - piv - d; return V2{(q.x * c + q.y * s) / k, (-q.x * s + q.y * c) / k} + piv; }
 };
 inline T2 giro(float graus, V2 piv, V2 d = {}, float k = 1) { T2 t; t.c = std::cos(graus * PI / 180); t.s = std::sin(graus * PI / 180); t.piv = piv; t.d = d; t.k = k; return t; }
 
@@ -69,10 +70,13 @@ struct Desenho {
   Peca& add(Forma f, V3 cor, float linha = 3) { Peca p; p.f = std::move(f); p.cor = cor; p.linha = linha; pecas.push_back(std::move(p)); return pecas.back(); }
   Peca& risco(Forma f, V3 cor = hex(0x111111)) { Peca& p = add(std::move(f), cor, 0); p.toon = false; p.silhueta = false; return p; }
   // o: pixel da origem; ppu: pixels por cm
-  void pintar(Imagem& im, V2 o, float ppu) const {
+  void pintar(Imagem& im, V2 o, float ppu, float graus = 0, V2 esc = {1, 1}) const {
+    float cg = std::cos(graus * PI / 180), sg = std::sin(graus * PI / 180); bool simples = graus == 0 && esc.x == 1 && esc.y == 1; V2 ie{1 / esc.x, 1 / esc.y};
     auto varrer = [&](const Forma& f, float folga, const std::function<void(V2, RGBA&)>& fn) {
-      int x0 = max(0, (int)(o.x + f.lo.x * ppu - folga)), x1 = min(im.w - 1, (int)(o.x + f.hi.x * ppu + folga) + 1), y0 = max(0, (int)(o.y - f.hi.y * ppu - folga)), y1 = min(im.h - 1, (int)(o.y - f.lo.y * ppu + folga) + 1);
-      if (y1 >= y0) paralelo(y1 - y0 + 1, [&](int j) { for (int x = x0; x <= x1; x++) fn({(x + .5f - o.x) / ppu, (o.y - (y0 + j) - .5f) / ppu}, im.em(x, y0 + j)); });
+      V2 lo = f.lo, hi = f.hi;
+      if (!simples) { lo = {1e9f, 1e9f}; hi = {-1e9f, -1e9f}; for (int k = 0; k < 4; k++) { V2 q{(k & 1 ? f.hi.x : f.lo.x) * esc.x, (k & 2 ? f.hi.y : f.lo.y) * esc.y}; q = {q.x * cg - q.y * sg, q.x * sg + q.y * cg}; lo = {min(lo.x, q.x), min(lo.y, q.y)}; hi = {max(hi.x, q.x), max(hi.y, q.y)}; } }
+      int x0 = max(0, (int)(o.x + lo.x * ppu - folga)), x1 = min(im.w - 1, (int)(o.x + hi.x * ppu + folga) + 1), y0 = max(0, (int)(o.y - hi.y * ppu - folga)), y1 = min(im.h - 1, (int)(o.y - lo.y * ppu + folga) + 1);
+      if (y1 >= y0) paralelo(y1 - y0 + 1, [&](int j) { for (int x = x0; x <= x1; x++) { V2 q{(x + .5f - o.x) / ppu, (o.y - (y0 + j) - .5f) / ppu}; if (!simples) q = {(q.x * cg + q.y * sg) * ie.x, (-q.x * sg + q.y * cg) * ie.y}; fn(q, im.em(x, y0 + j)); } });
     };
     float ex = externo * escLinha;
     for (auto& p : pecas) if (p.silhueta) { float e = ex - p.linha * escLinha * .5f; varrer(p.f, e + 2, [&](V2 q, RGBA& d) { float a = clampf(.5f - (p.f.sd(q) * ppu - e)); if (a > 0) sobre(d, hex(0x111111), a); }); }

@@ -2,13 +2,14 @@
 #pragma once
 #include "../../src/traco/traco.hpp"
 enum Emocao { NEUTRO, FELIZ, BRAVO, ASSUSTADO, TRISTE, DESCONFIADO };
-struct Rosto { Emocao sobr = FELIZ, olho = FELIZ, boca = FELIZ; V2 olhar{0, 0}; float pisca = 0; };
+struct Rosto { Emocao sobr = FELIZ, olho = FELIZ, boca = FELIZ; V2 olhar{0, 0}; float pisca = 0; Emocao sobrAnt = FELIZ; float mist = 1, abre = 1; };
+inline Rosto rosto(Emocao e) { Rosto r; r.sobr = r.olho = r.boca = r.sobrAnt = e; return r; }
 
 inline void sobrancelhas(Desenho& d, const Rosto& r, const T2& t, float dx, float y, V3 cor) {
   // {altura interna, altura do meio, altura externa}
   static const float A[6][3] = {{0, 1.6f, 0}, {2.7f, 3.9f, -.4f}, {-3.4f, .4f, 3.2f}, {5.2f, 5.4f, 2.2f}, {4.2f, 2.2f, -1.8f}, {-1.6f, 0, 1.2f}};
   for (int s = -1; s <= 1; s += 2) {
-    const float* a = A[r.sobr]; float e = r.sobr == DESCONFIADO && s > 0 ? 4.5f : 0;
+    float a[3]; for (int k = 0; k < 3; k++) a[k] = mixf(A[r.sobrAnt][k], A[r.sobr][k], r.mist); float e = r.sobr == DESCONFIADO && s > 0 ? 4.5f : 0;
     d.risco(tubo({{s * (dx - 5.6f), y + a[0] + e}, {s * dx, y + a[1] + e * 1.2f}, {s * (dx + 6), y + a[2] + e}}, 1.35f, 0, t, [](float u) { return .55f + .6f * std::sin(PI * clampf(u)); }), cor);
   }
 }
@@ -24,7 +25,8 @@ inline void olhos(Desenho& d, const Rosto& r, const T2& t, float dx, float y) {
     if (r.olho == DESCONFIADO) d.risco(tubo({c + V2{-5, ry}, c + V2{5, ry}}, .9f, .9f, t));
   }
 }
-inline void boca(Desenho& d, const Rosto& r, const T2& t, V2 c, float abre = 1) {
+inline void boca(Desenho& d, const Rosto& r, const T2& t, V2 c) {
+  float abre = r.abre;
   if (r.boca == FELIZ || r.boca == ASSUSTADO) {
     bool f = r.boca == FELIZ; float h = (f ? 8.8f : 9.5f) * abre;
     Forma b = f ? mancha({c + V2{-9.4f, 1.6f}, c + V2{-4.5f, .5f}, c + V2{0, .1f}, c + V2{4.5f, .5f}, c + V2{9.4f, 1.6f}, c + V2{7.2f, -h * .62f}, c + V2{0, -h}, c + V2{-7.2f, -h * .62f}}, t) : oval(c + V2{0, -4}, 5, h * .6f, t);

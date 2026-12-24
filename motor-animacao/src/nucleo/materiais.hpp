@@ -3,7 +3,7 @@
 #include "base.hpp"
 #include "ceu.hpp"
 
-enum Tipo { LISO, PINTURA, CALCADA, AREIA, MAR, PAPELAO, MADEIRA, REBOCO, VIDRO, FOLHA, TRONCO, METAL, GOMOS, IMAGEM, ASFALTO, GRAMA, COCO, AZULEJO, TECIDO, VELA, SERRA, PALHA };
+enum Tipo { LISO, PINTURA, CALCADA, AREIA, MAR, PAPELAO, MADEIRA, REBOCO, VIDRO, FOLHA, TRONCO, METAL, GOMOS, IMAGEM, ASFALTO, GRAMA, COCO, AZULEJO, TECIDO, VELA, SERRA, PALHA, LADRILHO, PIZZA, XADREZ, NOTA };
 struct Mat { Tipo t = LISO; V3 a{.5f, .5f, .5f}, b{}; float esc = 1; bool contorno = false; int img = -1; };
 struct Sup { V3 alb, n; float spec = 0, brilho = 20, trans = 0, refl = 0; };
 
@@ -104,6 +104,19 @@ inline Sup material(const Mat& m, V3 p, V3 n, V2 uv, float dist, const std::vect
     case TECIDO: s.alb = m.a * (.88f + .12f * std::sin(uv.x * 900) * std::sin(uv.y * 900) * suave(6, 3, dist) + .12f * fbm(p.x * 8, p.y * 8, p.z * 8)); s.trans = .2f; break;
     case VELA: { float k = fractf(uv.y * 3); s.alb = (k < .5f ? m.a : m.b) * (.92f + .1f * fbm(p.x * 7, p.y * 7, p.z * 7)); s.trans = .4f; break; }
     case SERRA: s.alb = mix(hex(0x4f8f5a), hex(0x2f6d57), fbm(p.x * .2f, p.y * .5f, p.z * .2f)); break;
+    case LADRILHO: {   // ladrilho hidráulico
+      float t = .28f * m.esc, a = fractf(p.x / t), b2 = fractf(p.z / t), u = std::fabs(a - .5f), v = std::fabs(b2 - .5f); float r = std::sqrt(u * u + v * v), an = std::atan2(b2 - .5f, a - .5f);
+      float flor = r < .30f * (.6f + .4f * std::fabs(std::cos(an * 2))) ? 1.f : 0.f, canto = std::sqrt((.5f - u) * (.5f - u) + (.5f - v) * (.5f - v)) < .20f ? 1.f : 0.f; int par = ((int)std::floor(p.x / t) + (int)std::floor(p.z / t)) & 1;
+      s.alb = par ? hex(0xf3e6cd) : hex(0xe9d3ac); s.alb = mix(s.alb, m.a, flor); s.alb = mix(s.alb, m.b, canto); if (r < .06f) s.alb = m.b;
+      s.alb = s.alb * mixf(.55f, 1, suave(.485f, .47f, max(u, v))) * (.84f + .24f * fbm(p.x * 3, p.z * 3, 1)) * (.95f + .1f * fbm(p.x * 50, p.z * 50)); s.spec = .3f; s.brilho = 50; s.refl = .05f; break;
+    }
+    case PIZZA: {
+      float r = std::sqrt(uv.x * uv.x + uv.y * uv.y), q = fbm(uv.x * 14, uv.y * 14, 1); s.alb = mix(hex(0xffcf57), hex(0xf0a030), q); s.alb = mix(s.alb, hex(0xc8381c), suave(.60f, .68f, fbm(uv.x * 9, uv.y * 9, 5)) * .8f);
+      Celula c = voronoi(uv.x * 7.5f, uv.y * 7.5f, .5f); if (c.f1 < .30f && r < .36f && c.id > .25f) s.alb = mix(hex(0xb42a1c), hex(0xd9503a), fbm(uv.x * 60, uv.y * 60)) * mixf(1, .6f, suave(.22f, .30f, c.f1)); else if (c.id < .2f && c.f1 < .2f) s.alb = hex(0x3a8f3c);
+      s.spec = .4f; s.brilho = 30; break;
+    }
+    case XADREZ: { int a = (int)std::floor(p.x / .11f) & 1, b2 = (int)std::floor(p.z / .11f) & 1; s.alb = a && b2 ? m.a : a || b2 ? mix(m.a, m.b, .5f) : m.b; s.alb = s.alb * (.9f + .1f * fbm(p.x * 90, p.z * 90)); break; }
+    case NOTA: { float u = std::fabs(uv.x), v = std::fabs(uv.y); s.alb = mix(m.a, m.b, fbm(uv.x * 60, uv.y * 60)); if (u > .86f || v > .80f) s.alb = hex(0xeaf2df); float r = std::sqrt(uv.x * uv.x * 4 + uv.y * uv.y); if (r < .55f) s.alb = r < .45f ? hex(0xd9ead0) : hex(0x2f6b4a); if (std::fabs(uv.x * 2) < .07f && r < .32f) s.alb = hex(0x2f6b4a); break; }
     case PALHA: s.alb = mix(m.a, m.b, fbm(uv.x * 120, uv.y * 9, ho)); break;
   }
   return s;

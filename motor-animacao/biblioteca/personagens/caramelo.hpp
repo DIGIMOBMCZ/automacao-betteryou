@@ -14,7 +14,7 @@ inline Desenho caramelo(const PoseCaramelo& o) {
   for (float x : {-9.f, 0.f}) { Peca& p = d.add(tubo({{x + .5f, 22}, {x, 12}, {x - .6f, 3.5f}}, 3.9f, 3.3f), P); p.tex = pelo; p.volume = 1.6f; Peca& q = d.add(mancha({{x - 5.4f, .2f}, {x - 5.6f, 3.2f}, {x - 1, 5}, {x + 3, 3.4f}, {x + 3, .2f}}), C); q.volume = 1.2f; d.risco(tubo({{x - 3, .6f}, {x - 2.8f, 2.6f}}, .3f, .2f)); d.risco(tubo({{x - .6f, .6f}, {x - .5f, 2.6f}}, .3f, .2f)); }
   Forma ca = mancha({{-4, 67}, {-14, 64}, {-18, 55}, {-18.5f, 46}, {-12, 39.5f}, {-3, 37.5f}, {6, 39.5f}, {12.5f, 46}, {12, 55}, {7, 64}}, tc);
   { Peca& b = d.add(mancha({{-13, 41}, {-4, 37.5f}, {8, 41}, {6, 34.5f}, {-3, 25}, {-10, 34}}), hex(0x1f8f86)); b.volume = 1.8f; b.projeta = {ca}; b.desl = {1, -3}; }
-  { Peca& p = d.add(ca, P); p.tex = pelo; p.volume = 4; }
+  { Peca& p = d.add(ca, P); p.tex = [=](V2 q, V3 k) { return pelo(tc.inv(q), k); }; p.volume = 4; }
   { Peca& p = d.add(mancha({{-4, 56}, {-13, 51}, {-15.5f, 45}, {-10, 40}, {-3, 38.5f}, {4, 40}, {9, 45}, {6, 51}}, tc), C, 0); p.silhueta = false; p.toon = false; p.recorte = {ca}; }
   for (int s = -1; s <= 1; s += 2) { float x = -3 + s * 12.5f; Peca& e = d.add(mancha({{x - s * 5, 65}, {x + s * 2, 67.5f}, {x + s * 8, 60}, {x + s * 8.5f, 50}, {x + s * 4, 48.5f}, {x + s * 0, 56}}, tc), E); e.tex = pelo; e.volume = 1.5f; }
   Rosto r; r.olho = NEUTRO; r.pisca = o.pisca; r.olhar = o.olhar; T2 to = tc; Desenho aux; olhos(aux, r, giro(0, {0, 0}, {-3, 0}, 1), 6.6f, 56); for (auto& p : aux.pecas) { for (auto& c : p.f.cont) for (auto& q : c) q = to(q); p.f.lo = {1e9f, 1e9f}; p.f.hi = {-1e9f, -1e9f}; p.f.fechar(); d.pecas.push_back(p); }

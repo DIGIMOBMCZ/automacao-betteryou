@@ -17,8 +17,19 @@ struct Camera {
 // Personagem 2D em pé no mundo: imagem na resolução da tela, com sombra pela silhueta
 struct Boneco { Imagem img; V3 pe; V2 px; float ppm; float raioContato = .3f; };
 
+// Cenário fixo + objetos que se mexem (só estes são refeitos a cada quadro)
+struct Mundo {
+  const Malha *fixa, *movel; size_t n;
+  Mundo(const Malha& a, const Malha* b = nullptr) : fixa(&a), movel(b && !b->tris.empty() ? b : nullptr), n(a.tris.size()) {}
+  const Tri& tri(int i) const { return (size_t)i < n ? fixa->tris[i] : movel->tris[i - n]; }
+  template <bool S> bool raio(V3 o, V3 d, Toque& h) const {
+    bool ok = fixa->raio<S>(o, d, h); if (!movel || (S && ok)) return ok;
+    if (movel->raio<S>(o, d, h)) { h.tri += n; return true; } return ok;
+  }
+};
+
 struct Cena {
-  Malha malha, frente;             // frente = primeiro plano desfocado
+  Malha malha, movel, frente;      // frente = primeiro plano desfocado
   std::vector<Mat> mats; std::vector<Imagem> imgs;
   Ceu ceu; V3 sol = norm({-.62f, .74f, -.46f});
   V3 corSol = V3{1.0f, .93f, .78f} * 2.55f;
@@ -31,8 +42,8 @@ struct Amostra { V3 cor, n; float z; int obj; bool cont; };
 static const float SUB[4][2] = {{.375f, .125f}, {.875f, .375f}, {.125f, .625f}, {.625f, .875f}};
 
 struct Render {
-  Cena& c; Camera& cam; V3 aod[16], sols[4];
-  Render(Cena& c, Camera& cam) : c(c), cam(cam) {
+  Cena& c; Camera& cam; Mundo mundo; V3 aod[16], sols[4];
+  Render(Cena& c, Camera& cam) : c(c), cam(cam), mundo(c.malha, &c.movel) {
     for (int i = 0; i < 16; i++) { float r = std::sqrt((i + .5f) / 16), a = i * 2.399963f; aod[i] = {r * std::cos(a), r * std::sin(a), std::sqrt(1 - r * r)}; }
     V3 t = norm(cross(c.sol, V3{0, 1, 0})), b = cross(c.sol, t);
     float k = .012f, q[4][2] = {{-.6f, -.8f}, {.8f, -.5f}, {.5f, .8f}, {-.8f, .5f}};
@@ -49,17 +60,17 @@ struct Render {
     }
     return s;
   }
-  float visSol(const Malha& M, V3 pe, V3 L, float dist) const { Toque q; q.t = 90; float sh = M.raio<true>(pe, L, q) ? 0 : 1; if (sh > 0 && dist < 9) sh *= sombraBonecos(pe, L); return sh; }
+  float visSol(const Mundo& M, V3 pe, V3 L, float dist) const { Toque q; q.t = 90; float sh = M.raio<true>(pe, L, q) ? 0 : 1; if (sh > 0 && dist < 9) sh *= sombraBonecos(pe, L); return sh; }
   // Oclusão com direções fixas: sem ruído, sem fervura entre quadros
-  float oclusao(const Malha& M, V3 p, V3 pe, V3 n, float dist, int ini, int passo, int qt) const {
+  float oclusao(const Mundo& M, V3 p, V3 pe, V3 n, float dist, int ini, int passo, int qt) const {
     V3 tg = norm(std::fabs(n.y) > .9f ? cross(n, V3{1, 0, 0}) : cross(n, V3{0, 1, 0})), bt = cross(n, tg); float alc = .35f + .09f * dist, soma = 0;
     for (int k = 0; k < qt; k++) { V3 a = aod[k * passo + ini]; Toque q; q.t = alc; if (M.raio<false>(pe, norm(tg * a.x + bt * a.y + n * a.z), q)) soma += 1 - .75f * q.t / alc; }
     float oc = 1 - soma / qt * .92f;
-    for (auto& b : c.bonecos) { V3 v = p - b.pe; float r = std::sqrt(v.x * v.x + v.z * v.z * 3.f) / b.raioContato; oc *= 1 - .72f * std::exp(-r * r * 1.5f) * suave(.35f, 0, p.y); }
+    for (auto& b : c.bonecos) { V3 v = p - b.pe; float r = std::sqrt(v.x * v.x + v.z * v.z * 3.f) / b.raioContato; oc *= 1 - .72f * std::exp(-r * r * 1.5f) * suave(.35f, 0, std::fabs(p.y - b.pe.y)); }
     return oc;
   }
-  V3 sombrear(const Malha& M, const Toque& h, V3 o, V3 d, int sub, bool ao, Amostra& am, float shP = -1, float ocP = -1) const {
-    const Tri& t = M.tris[h.tri]; float w = 1 - h.u - h.v; V3 p = o + d * h.t;
+  V3 sombrear(const Mundo& M, const Toque& h, V3 o, V3 d, int sub, bool ao, Amostra& am, float shP = -1, float ocP = -1) const {
+    const Tri& t = M.tri(h.tri); float w = 1 - h.u - h.v; V3 p = o + d * h.t;
     V3 n = norm(t.v[0].n * w + t.v[1].n * h.u + t.v[2].n * h.v); V2 uv = t.v[0].uv * w + t.v[1].uv * h.u + t.v[2].uv * h.v;
     if (dot(n, d) > 0) n = -n;
     const Mat& m = c.mats[t.mat]; float dist = h.t; Sup s = material(m, p, n, uv, dist, c.imgs, t.obj);
@@ -85,22 +96,22 @@ struct Render {
       for (int i = 0; i < W; i++) {   // 4 raios por pixel; em área lisa, sombra e oclusão são divididas entre eles
         Toque h[4]; V3 d[4], n[4]; bool ok[4], liso = true;
         for (int k = 0; k < 4; k++) {
-          d[k] = cam.raio(i + SUB[k][0], j + SUB[k][1]); ok[k] = c.malha.raio<false>(cam.o, d[k], h[k]);
-          if (ok[k]) { const Tri& t = c.malha.tris[h[k].tri]; n[k] = norm(t.v[0].n * (1 - h[k].u - h[k].v) + t.v[1].n * h[k].u + t.v[2].n * h[k].v); if (dot(n[k], d[k]) > 0) n[k] = -n[k]; }
-          liso = liso && ok[k] && c.malha.tris[h[k].tri].obj == c.malha.tris[h[0].tri].obj && dot(n[k], n[0]) > .97f;
+          d[k] = cam.raio(i + SUB[k][0], j + SUB[k][1]); ok[k] = mundo.raio<false>(cam.o, d[k], h[k]);
+          if (ok[k]) { const Tri& t = mundo.tri(h[k].tri); n[k] = norm(t.v[0].n * (1 - h[k].u - h[k].v) + t.v[1].n * h[k].u + t.v[2].n * h[k].v); if (dot(n[k], d[k]) > 0) n[k] = -n[k]; }
+          liso = liso && ok[k] && mundo.tri(h[k].tri).obj == mundo.tri(h[0].tri).obj && dot(n[k], n[0]) > .97f;
         }
         float oc = -1, sh[4] = {-1, -1, -1, -1};
         if (liso) {
           auto pe = [&](int k) { return cam.o + d[k] * h[k].t + n[k] * (.0015f + h[k].t * 2e-4f); };
-          oc = oclusao(c.malha, cam.o + d[0] * h[0].t, pe(0), n[0], h[0].t, 0, 2, 8);
-          sh[0] = visSol(c.malha, pe(0), sols[0], h[0].t); sh[3] = visSol(c.malha, pe(3), sols[3], h[3].t); if (sh[0] == sh[3]) sh[1] = sh[2] = sh[0];
+          oc = oclusao(mundo, cam.o + d[0] * h[0].t, pe(0), n[0], h[0].t, 0, 2, 8);
+          sh[0] = visSol(mundo, pe(0), sols[0], h[0].t); sh[3] = visSol(mundo, pe(3), sols[3], h[3].t); if (sh[0] == sh[3]) sh[1] = sh[2] = sh[0];
         }
         for (int k = 0; k < 4; k++) {
           Amostra& s = a[(size_t)(j * 2 + (k >> 1)) * W2 + i * 2 + (k & 1)];
           if (k && liso && h[0].t > 15 && h[k].t > 15) {   // fundo já desfocado: um sombreamento basta
             const Amostra& p = a[(size_t)(j * 2) * W2 + i * 2]; s = p; s.n = n[k]; s.z = h[k].t * dot(d[k], cam.d); continue;
           }
-          if (ok[k]) { s.cor = sombrear(c.malha, h[k], cam.o, d[k], k, true, s, sh[k], oc); s.z = h[k].t * dot(d[k], cam.d); }
+          if (ok[k]) { s.cor = sombrear(mundo, h[k], cam.o, d[k], k, true, s, sh[k], oc); s.z = h[k].t * dot(d[k], cam.d); }
           else { s.cor = c.ceu.cor(d[k]); s.z = 1e6f; s.obj = -1; s.cont = false; s.n = {}; }
         }
       }
@@ -128,6 +139,7 @@ struct Render {
     if (verbo) printf("  foco %.2f s\n", seg());
     for (auto& p : im.p) { V3 q = curva({p.r, p.g, p.b}); p = {q.x, q.y, q.z, 1}; }
     // Personagens: nítidos, atrás apenas do que está mais perto da câmera
+    std::stable_sort(c.bonecos.begin(), c.bonecos.end(), [&](const Boneco& a, const Boneco& b) { return dot(a.pe - cam.o, cam.d) > dot(b.pe - cam.o, cam.d); });
     for (auto& b : c.bonecos) {
       float zb = dot(b.pe - cam.o, cam.d);
       for (size_t i = 0; i < im.p.size(); i++) { RGBA q = b.img.p[i]; if (q.a <= 0 || z[i] < zb - .12f) continue; RGBA& d = im.p[i]; float k = 1 - q.a; d = {q.r + d.r * k, q.g + d.g * k, q.b + d.b * k, 1}; }
@@ -161,8 +173,8 @@ struct Render {
     return o;
   }
   void primeiroPlano(Imagem& im, float esc) const {
-    int W = im.w / 2, H = im.h / 2; Imagem f(W, H), t(W, H);   // metade: vai ser desfocado
-    paralelo(H, [&](int j) { for (int i = 0; i < W; i++) { RGBA q; for (int k = 0; k < 4; k++) { V3 d = cam.raio((i + SUB[k][0]) * 2, (j + SUB[k][1]) * 2); Toque h; Amostra am; if (c.frente.raio<false>(cam.o, d, h)) { V3 v = curva(sombrear(c.frente, h, cam.o, d, k, false, am)); q.r += v.x / 4; q.g += v.y / 4; q.b += v.z / 4; q.a += .25f; } } f.em(i, j) = q; } });
+    Mundo fr(c.frente); int W = im.w / 2, H = im.h / 2; Imagem f(W, H), t(W, H);   // metade: vai ser desfocado
+    paralelo(H, [&](int j) { for (int i = 0; i < W; i++) { RGBA q; for (int k = 0; k < 4; k++) { V3 d = cam.raio((i + SUB[k][0]) * 2, (j + SUB[k][1]) * 2); Toque h; Amostra am; if (c.frente.raio<false>(cam.o, d, h)) { V3 v = curva(sombrear(fr, h, cam.o, d, k, false, am)); q.r += v.x / 4; q.g += v.y / 4; q.b += v.z / 4; q.a += .25f; } } f.em(i, j) = q; } });
     int R = max(1, (int)(c.desfoqueFrente * esc * .5f / 2));
     for (int v = 0; v < 3; v++) {   // três caixas ~ gaussiana
       paralelo(H, [&](int j) { for (int i = 0; i < W; i++) { RGBA s; for (int k = -R; k <= R; k++) { auto& q = f.em(std::clamp(i + k, 0, W - 1), j); s.r += q.r; s.g += q.g; s.b += q.b; s.a += q.a; } float n = 1.f / (2 * R + 1); t.em(i, j) = {s.r * n, s.g * n, s.b * n, s.a * n}; } });

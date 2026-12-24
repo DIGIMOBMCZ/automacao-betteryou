@@ -18,7 +18,7 @@ int main(int n, char** v) {
   auto t0 = std::chrono::steady_clock::now(); auto seg = [&] { return std::chrono::duration<float>(std::chrono::steady_clock::now() - t0).count(); };
   const char* arq = n > 1 ? v[1] : "quadro.png"; int H = n > 2 ? atoi(v[2]) : 1920; bool leg = n > 3 ? atoi(v[3]) : true; int W = H * 9 / 16;
   Fonte f; if (!f.abrir("fontes/Baloo2-ExtraBold.ttf")) { fprintf(stderr, "fonte não encontrada\n"); return 1; }
-  Cena c; orla(c, f, H); Camera cam; cam.o = {0, 1.02f, 0}; cam.pitch = 1.2f; cam.fov = 55; cam.W = W; cam.H = H; cam.pronta();
+  Cena c; Mats M = criarMats(c, f); orla(c, M); c.malha.construir(); ceuOrla(c, H); Camera cam; cam.o = {0, 1.02f, 0}; cam.pitch = 1.2f; cam.fov = 55; cam.W = W; cam.H = H; cam.pronta();
   printf("cenário: %zu triângulos, %.2f s\n", c.malha.tris.size(), seg()); t0 = std::chrono::steady_clock::now();
   PoseNilo pn; c.bonecos.push_back(colocar(caramelo({}), cam, {.66f, 0, 3.55f}, .26f)); c.bonecos.push_back(colocar(nilo(pn), cam, {-.10f, 0, 3.28f}, .30f));
   Render r(c, cam); Imagem im = r.quadro(true);
