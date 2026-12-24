@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><title>Base</title>
+<!-- Ponto de partida, não um visual pronto: copie para a pasta do vídeo e redesenhe para o modelo escolhido.
+     Regra única: cada quadro depende só de t. Nada de setTimeout, animação CSS ou Math.random. -->
+<style>
+  *{margin:0;box-sizing:border-box}
+  body{width:100vw;height:100vh;overflow:hidden;background:#0d0c0b;color:#f6f1e8;font-family:Inter,"Liberation Sans",Arial,sans-serif}
+  .cena{position:absolute;inset:0;overflow:hidden}
+  .foto{position:absolute;inset:-6%}
+  .sombra{position:absolute;inset:0;background:linear-gradient(#0000 40%,#000c)}
+  h1{position:absolute;left:8vw;right:12vw;font-weight:900;font-size:13vw;line-height:.98;letter-spacing:-.04em}
+  .linha{display:block;overflow:hidden;padding:.08em 0}
+  .linha>span{display:inline-block}
+  .num{position:absolute;left:8vw;top:38vh;font-weight:900;font-size:34vw;line-height:1;letter-spacing:-.05em}
+  .sub{position:absolute;left:8vw;right:16vw;font-size:5vw;line-height:1.2;font-weight:600}
+</style>
+<body>
+<section class="cena" id="c1"><div class="foto"></div><div class="sombra"></div>
+  <h1 style="top:50vh"><span class="linha"><span>GANCHO</span></span><span class="linha"><span>EM DUAS</span></span></h1></section>
+<section class="cena" id="c2"><div class="foto"></div><div class="num">0</div><div class="sub" style="top:60vh">dado real do lugar</div></section>
+<section class="cena" id="c3"><div class="foto"></div><div class="sombra"></div>
+  <h1 style="top:56vh"><span class="linha"><span>NOME</span></span></h1><div class="sub" style="top:66vh">Cidade</div></section>
+<script>
+const COR = '#ff7a1a', FOTOS = ['', '', '']; // ex.: 'midia/prato.jpg'
+window.DURACAO = 6;
+const lim = (x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const sai = x=>1-Math.pow(1-x,4);
+const p = (t,a,b,e=sai)=>e(lim((t-a)/(b-a)));          // progresso 0→1 entre os tempos a e b
+const mix = (a,b,k)=>a+(b-a)*k;
+const $ = (s,r=document)=>r.querySelector(s), $$ = (s,r=document)=>[...r.querySelectorAll(s)];
+$$('.foto').forEach((f,i)=>f.style.background = FOTOS[i] ? `url(${FOTOS[i]}) center/cover` : `radial-gradient(circle at ${30+i*20}% 35%, ${COR}, #2a0f05 70%)`);
+const cenas = [['#c1',0,2.2],['#c2',2.2,4],['#c3',4,6]];
+window.seek = t => {
+  for (const [id,a,b] of cenas) {
+    const c = $(id), k = t-a;
+    c.style.display = t>=a && (t<b || b===DURACAO) ? '' : 'none';
+    $('.foto',c).style.transform = `scale(${mix(1.12,1,p(k,0,b-a,x=>x))})`;
+    $$('.linha>span',c).forEach((s,i)=>s.style.transform = `translateY(${mix(115,0,p(k,.1+i*.09,.65+i*.09))}%)`);
+  }
+  $('#c2 .num').textContent = Math.round(127*p(t,2.3,3.2));
+  $('#c2').style.filter = `grayscale(${p(t,3.2,3.25)})`; // congela em preto e branco
+  $('#c3 .sub').style.opacity = p(t,4.6,5);
+};
+seek(0);
+</script></body></html>
