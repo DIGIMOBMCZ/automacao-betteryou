@@ -1,6 +1,6 @@
 # Estilo: personagem 2D em cenário 3D
 
-Estado: **aguardando aprovação** do primeiro quadro (`videos/estilo/quadro_estilo.png`).
+Estado: **aprovado em 24/12/2026**, pelo primeiro quadro (`videos/estilo/quadro_estilo.png`).
 
 | Item | Valor (1080×1920) | Onde está |
 |---|---|---|
