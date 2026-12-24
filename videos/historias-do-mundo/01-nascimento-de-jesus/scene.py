@@ -9,6 +9,58 @@ SKIN = ["#c98f68", "#b77a52", "#d9a27c", "#9a6340"]
 R3 = random.Random
 
 
+# ---------- movimento ----------
+BICHOS = []
+PASSO = 0.2          # radianos por quadro do passo a pé e do burrinho
+PASSO_CAMELO = 0.17
+
+
+def ss(t, a, b):
+    """0 antes de a, 1 depois de b, com entrada e saída suaves."""
+    u = max(0.0, min(1.0, (t - a) / (b - a)))
+    return u * u * u * (u * (6 * u - 15) + 10)
+
+
+_pose = K.Puppet.pose_arm
+
+
+def _pose_guarda(self, side, sh=None, el=None, frame=None):
+    self.__dict__.setdefault("pose", {})[side] = (sh, el)
+    _pose(self, side, sh, el, frame)
+
+
+K.Puppet.pose_arm = _pose_guarda
+
+
+def idle(p, i, seed=0, look=0.13, nod=0.05, base=(0, 0, 0), corpo=1.0):
+    """Vida contínua: cabeça, tronco, braços, respiração e piscada, tudo em curvas suaves."""
+    t = i / 24
+    p.head.rotation_euler = (base[0] + nod * math.sin(t * 1.9 + seed), base[1] + 0.045 * math.sin(t * 1.3 + seed * 2),
+                             base[2] + look * math.sin(t * 1.15 + seed * 3))
+    p.torso.rotation_euler = (corpo * 0.03 * math.sin(t * 1.5 + seed * 1.7), corpo * 0.035 * math.sin(t * 1.15 + seed * 2.3), corpo * 0.06 * math.sin(t * 0.95 + seed))
+    p.torso.scale = (0.84, 0.84 + 0.012 * math.sin(t * 2.6 + seed), 0.92 + 0.014 * math.sin(t * 2.6 + seed))
+    for k, (nm, (sh, el)) in enumerate(p.__dict__.get("pose", {}).items()):
+        a, b = p.arm[nm]
+        f = t * 1.7 + seed * 1.3 + k * 0.9
+        if sh:
+            a.rotation_euler = (sh[0] + 0.09 * math.sin(f), sh[1], sh[2] + 0.05 * math.sin(f * 0.7))
+        if el:
+            b.rotation_euler = (el[0] + 0.12 * math.sin(f + 0.8), el[1], el[2])
+    m = (i + seed * 17) % 82
+    c = math.sin(PI * m / 7) if m < 7 else 0.0            # fecha e abre em 7 quadros
+    for l in p.lids:
+        l.location = (0, 0.024 * c, 0.052 - 0.044 * c)
+
+
+def vida(i):
+    """Bichos: cabeça e orelhas nunca param."""
+    t = i / 24
+    for k, (h, b, orelhas) in enumerate(BICHOS):
+        h.rotation_euler = (b[0] + 0.05 * math.sin(t * 1.1 + k), b[1] + 0.1 * math.sin(t * 1.5 + k * 2), b[2] + 0.16 * math.sin(t * 0.9 + k * 1.7))
+        for q, (o, rb) in enumerate(orelhas):
+            o.rotation_euler = (rb[0] + 0.14 * math.sin(t * 3.1 + q * 1.9 + k), rb[1], rb[2])
+
+
 # ---------- base ----------
 _ico = {}
 
@@ -41,7 +93,7 @@ def blob_leve(mat, loc=(0, 0, 0), scale=(1, 1, 1), rot=(0, 0, 0), parent=None, s
         d.texture = t
         d.strength = lump / max(0.05, sum(scale) / 3)
         d.mid_level = 0.5
-        d.texture_coords = "GLOBAL" if seed is None else "OBJECT"
+        d.texture_coords = "LOCAL"                          # preso à peça: a massa não ferve quando ela anda
     return o
 
 
@@ -209,6 +261,7 @@ def beast(loc, rot_z=0, col="#7d7268", s=1.0, horns=False, ears=0.2, down=0.0):
     K.blob(M, (0.56, 0, 1.08), (0.15, 0.13, 0.34), rot=(0, 0.6, 0), parent=r)
     hd = K.empty((0.72, 0, 1.36), r, "bh")
     hd.rotation_euler = (0, down, 0)
+    orelhas = []
     K.blob(M, (0.05, 0, 0.0), (0.19, 0.13, 0.15), parent=hd)
     K.blob(L, (0.24, 0, -0.07), (0.12, 0.1, 0.095), parent=hd)
     for sy in (-1, 1):
@@ -216,15 +269,18 @@ def beast(loc, rot_z=0, col="#7d7268", s=1.0, horns=False, ears=0.2, down=0.0):
         K.blob(D_, (0.34, sy * 0.04, -0.05), (0.012, 0.014, 0.016), parent=hd, lump=0)
         if horns:
             K.tube(L, [(0, sy * 0.1, 0.1), (0, sy * 0.24, 0.16), (0.04, sy * 0.29, 0.3)], 0.03, parent=hd)
-            K.blob(M, (-0.04, sy * 0.19, 0.04), (0.04, 0.1, 0.045), parent=hd)
+            o = K.blob(M, (-0.04, sy * 0.19, 0.04), (0.04, 0.1, 0.045), parent=hd)
+            orelhas.append((o, (0, 0, 0)))
         else:
-            K.blob(M, (-0.06, sy * 0.08, 0.13 + ears), (0.04, 0.035, ears), rot=(sy * -0.22, -0.15, 0), parent=hd)
+            orelhas.append((None, (sy * -0.22, -0.15, 0)))
+            o = K.blob(M, (-0.06, sy * 0.08, 0.13 + ears), (0.04, 0.035, ears), rot=(sy * -0.22, -0.15, 0), parent=hd)
+            orelhas[-1] = (o, orelhas[-1][1])
     K.tube(D_, [(-0.54, 0, 0.92), (-0.66, 0, 0.75), (-0.66, 0, 0.5)], 0.025, parent=r)
-    r["x"] = 0
+    BICHOS.append((hd, (0, down, 0), orelhas))
     return r, legs, hd
 
 
-def walk(legs, i, amp=0.32, sp=0.42):
+def walk(legs, i, amp=0.32, sp=PASSO):
     for k, e in enumerate(legs):
         e.rotation_euler = (0, amp * math.sin(i * sp + (0, PI, PI, 0)[k]), 0)
 
@@ -251,6 +307,7 @@ def sheep(loc, rot_z=0, s=0.6, seed=1, lie=False):
     for sy in (-1, 1):
         K.blob(F, (-0.02, sy * 0.13, 0.03), (0.035, 0.08, 0.03), parent=h)
         K.blob(K.gloss("#f2ead8", 0.2), (0.1, sy * 0.085, 0.04), (0.022, 0.018, 0.024), parent=h, lump=0)
+    BICHOS.append((h, (0, 0, 0), []))
     return r, h
 
 
@@ -389,20 +446,31 @@ def s01():
     ln = lantern((-1.98, 0.5, 0.98), 26, parent=g)
     K.light("AREA", (3, -5, 7), 900, (0.45, 0.6, 1.0), size=4, target=(0, 0, 0.8))
     K.light("AREA", (-2, 5, 4), 130, (1, 0.75, 0.5), size=3, target=(-0.3, 0, 0.9))
-    cam, tgt = cam9((0, 6.6, 1.3), (0, 0, 1.7), lens=42, fstop=3.2, focus=(0, 0.2, 1.1))
-    mv = mover(cam, tgt, (-0.3, 8.2, 1.0), (-0.45, 7.2, 1.1), (-0.5, 0, 2.0), (-0.6, 0, 1.7))
+    cam, tgt = cam9((0, 7.6, 1.1), (0, 0, 1.7), lens=42, fstop=3.2, focus=(0, 0.2, 1.1))
+    foco = cam.data.dof.focus_object
 
     def up(i, n):
         t = i / n
-        mv(t)
-        g.location = (0.55 - 0.75 * t, 0, 0)
+        x = 0.7 / 24 * i - 0.7 / 48 * n                      # 0,7 m/s: a passada bate com o chão
+        g.location = (-x, 0, 0)
+        cx = -x * 0.86 - 0.15 - 0.25 * t
+        cam.location = (cx + 0.7 - 0.9 * t, 8.2 - 1.0 * t, 1.0 + 0.15 * t)
+        tgt.location = (cx - 0.3, 0, 2.0 - 0.3 * t)
+        foco.location = (-x, 0.2, 1.1)
         walk(legs, i)
-        b.location = (0, 0, 0.02 * abs(math.sin(i * 0.42)))
-        m.root.location = (0.05, 0, 0.62 + 0.025 * abs(math.sin(i * 0.42)))
-        j.root.location = (-1.55, 0.15, 0.03 * abs(math.sin(i * 0.36)))
-        ln.location = (-1.98, 0.5, 0.98 + 0.02 * math.sin(i * 0.4))
-        idle(m, i, 2, base=(0.12, 0, -0.55))
-        idle(j, i, 5, base=(0.0, 0, -0.5))
+        f = i * PASSO
+        z = -0.018 * (1 - math.cos(2 * f))            # corpo desce quando as pernas abrem: pata no chão
+        b.location = (0, 0, z)
+        b.rotation_euler = (0.012 * math.sin(f), 0.012 * math.sin(2 * f), PI)
+        m.root.location = (0.05, 0, 0.62 + z)
+        j.root.location = (-1.55, 0.15, 0.02 * (1 - math.cos(2 * f + 1)))
+        j.root.rotation_euler = (0.03 * math.sin(2 * f), 0.05 * math.sin(f + 0.5), PI / 2)
+        ln.location = (-1.98 + 0.04 * math.sin(2 * f), 0.5, 0.98 + 0.02 * math.sin(2 * f + 1))
+        ln.rotation_euler = (0, 0.16 * math.sin(f), 0)
+        idle(m, i, 2, base=(0.06, 0, -0.55))
+        m.torso.rotation_euler[0] += 0.04 * math.sin(2 * f)
+        idle(j, i, 5, base=(0.0, 0, -0.45))
+        vida(i)
     return up
 
 
@@ -438,14 +506,15 @@ def s02():
     lantern((-1.5, -1.3, 0.12), 14)
     K.light("AREA", (1.5, 1.5, 3), 90, (1, 0.82, 0.6), size=2, target=(0, 0, 0))
     cam, tgt = cam9((0, 2.2, 4.4), (0, 0, 0), lens=42, fstop=14)
-    mv = mover(cam, tgt, (0.1, 1.1, 4.1), (0, 1.9, 4.5), (-0.1, -0.6, 0), (-0.03, 0.05, 0))
+    mv = mover(cam, tgt, (0.35, 0.9, 3.7), (-0.1, 1.9, 4.5), (0.0, -0.75, 0), (-0.03, 0.05, 0))
 
     def up(i, n):
         t = i / n
         mv(t)
-        k = int(N * min(1, max(0, (t - 0.12) / 0.62)))
-        for q, d in enumerate(dots):
-            d.hide_render = q > k
+        for q, d in enumerate(dots):                      # cada bolinha cresce e assenta
+            u = ss(t, 0.08 + 0.6 * q / N, 0.08 + 0.6 * q / N + 0.09)
+            k = max(0.001, u + 0.45 * math.sin(PI * u))
+            d.scale = (0.034 * k, 0.034 * k, 0.03 * k)
     return up
 
 
@@ -488,10 +557,17 @@ def s03():
     def up(i, n):
         t = i / n
         mv(t)
-        idle(p, i, 4, base=(-0.28 if t > 0.5 else 0.05, 0, 0.1))
+        idle(p, i, 4, base=(-0.12 - 0.2 * ss(t, 0.3, 0.7), 0, 0.1))
+        f = t * 6.0
         for q, o in enumerate(rows):
-            o.hide_render = q > t * 9
-        pen.location = (0.16 + 0.12 * math.sin(i * 0.6), 0.1 + 0.3 * t, 0.92)
+            u = max(0.001, min(1, f - q))
+            w = 0.56 - 0.07 * (q % 3)
+            o.scale[0] = u
+            o.location[0] = 0.02 * (q % 2) + w / 2 * (1 - u)
+        q, u = min(5, int(f)), min(1, f - min(5, int(f)))
+        w = 0.56 - 0.07 * (q % 3)
+        pen.location = (w / 2 - w * u, 0.09 + 0.065 * f, 0.92 + 0.02 * math.sin(i * 0.9))
+        p.pose_arm("R", (0.75 + 0.12 * math.sin(i * 0.35), 0, -0.3 - 0.2 * math.sin(f * 2 * PI)), (0.8, 0, 0))
     return up
 
 
@@ -529,13 +605,14 @@ def s04a():
     def up(i, n):
         t = i / n
         mv(t)
-        k = math.sin(i * 1.1) if t < 0.5 else -1
-        j.pose_arm("R", (1.5, 0, 0.1), (0.5 + 0.35 * max(0, k), 0, 0))
-        idle(j, i, 3, base=(0.05 if t < 0.55 else -0.35, 0, 0 if t < 0.55 else -0.7))
-        idle(m, i, 6, base=(0, 0, 0))
-        off = t > 0.55                       # a janela apaga
-        lit.hide_render = off
-        wl.data.energy = 0 if off else 16
+        k = math.sin(i * 0.62) * (1 - ss(t, 0.42, 0.52))
+        fim = ss(t, 0.5, 0.75)
+        idle(j, i, 3, base=(0.05 - 0.4 * fim, 0, -0.7 * fim))
+        j.pose_arm("R", (1.5 - 0.95 * fim, 0, 0.1), (0.6 + 0.4 * k, 0, 0))
+        idle(m, i, 6, base=(-0.12 * fim, 0, 0.3 * fim))
+        e = 1 - ss(t, 0.46, 0.56)                             # a janela apaga
+        lit.location[1] = -0.89 if e > 0.02 else -1.2
+        wl.data.energy = 16 * e
     return up
 
 
@@ -566,7 +643,8 @@ def s04b():
         mv(i / n)
         idle(m, i, 2, base=(-0.42, 0, 0.15))
         idle(j, i, 5, base=(-0.38, 0, -0.1))
-        b.rotation_euler = (0.04 * math.sin(i * 0.12), 0, 0.03 * math.sin(i * 0.1))
+        b.rotation_euler = (0.07 * math.sin(i * 0.11), 0.03 * math.sin(i * 0.08), 0.05 * math.sin(i * 0.09))
+        vida(i)
     return up
 
 
@@ -593,14 +671,17 @@ def s05():
     def up(i, n):
         t = i / n
         mv(t)
-        k = min(1, max(0, (t - 0.42) / 0.18))
-        st.scale = (max(0.001, k),) * 3
+        k = ss(t, 0.36, 0.62)
+        st.scale = (max(0.001, k * (1 + 0.06 * math.sin(i * 0.35))),) * 3
         sl.data.energy = 900 * k
-        fire.data.energy = 40 + 9 * math.sin(i * 1.3) + 5 * math.sin(i * 2.9)
-        fl.scale = (1, 1, 1 + 0.18 * math.sin(i * 1.7))
+        fire.data.energy = 40 + 7 * math.sin(i * 0.55) + 4 * math.sin(i * 0.93)
+        fl.scale = (1 - 0.06 * math.sin(i * 0.7), 1, 1 + 0.16 * math.sin(i * 0.7))
+        fl.rotation_euler = (0, 0.1 * math.sin(i * 0.43), 0)
+        vida(i)
         for q, p in enumerate(ps):
             up_ = 0.45 * k
             idle(p, i, q + 2, base=(-0.3 * (1 - k) + up_, 0, 0))
+            p.torso.rotation_euler[0] -= 0.1 * k
         ps[1].pose_arm("R", (0.4 + 1.9 * k, 0, 0), (0.6, 0, 0))
     return up
 
@@ -625,17 +706,22 @@ def s06a():
     K.light("AREA", (5, -7, 8), 1500, (1, 0.85, 0.55), size=3, target=(0, -1, 1.5))
     K.light("AREA", (-3, 6, 4), 260, (0.75, 0.75, 1), size=3, target=(0, -0.5, 1.6))
     cam, tgt = cam9((-1.2, 8.2, 1.3), (0.6, -1, 2.4), lens=38, fstop=3.5, focus=(0, -0.5, 1.8))
-    mv = mover(cam, tgt, (-0.4, 10.6, 1.0), (0.1, 9.8, 1.2), (0.3, -1, 2.7), (0.55, -1, 2.9))
 
     def up(i, n):
-        mv(i / n)
-        g.location = (-0.5 + 1.0 * i / n, 0, 0)
-        for q, (c, legs, p, x, y) in enumerate(rows):
-            walk(legs, i + q * 5, 0.24, 0.3)
-            z = 0.04 * math.sin(i * 0.3 + q)
-            c.location = (x, y, z)
-            p.root.location = (x - 0.05, y, 1.12 + z)
+        t = i / n
+        x = 0.65 / 24 * (i - n / 2)
+        g.location = (0.2 + x, 0, 0)
+        cam.location = (-0.35 + 0.75 * x, 10.6 - 0.8 * t, 1.0 + 0.2 * t)
+        tgt.location = (0.35 + 0.75 * x, -1, 2.7 + 0.2 * t)
+        for q, (c, legs, p, x0, y) in enumerate(rows):
+            f = i * PASSO_CAMELO + q * 1.3
+            walk(legs, i + q * 1.3 / PASSO_CAMELO, 0.24, PASSO_CAMELO)
+            z = -0.015 * (1 - math.cos(2 * f))
+            c.location = (x0, y, z)
+            c.rotation_euler = (0.02 * math.sin(f), 0.025 * math.sin(2 * f + 0.6), 0)
+            p.root.location = (x0 - 0.05, y, 1.12 + z)
             idle(p, i, q, base=(0.15, 0, 0.45))
+            p.torso.rotation_euler[0] += 0.07 * math.sin(2 * f + 0.4)
     return up
 
 
@@ -705,12 +791,14 @@ def s07():
 
     def up(i, n):
         t = i / n
-        k = ease(0, 1, min(1, max(0, (t - 0.12) / 0.5)))
+        k = ss(t, 0.02, 0.8)
         cam.location = (0, 3.6 + 2.7 * k, 1.45 + 0.55 * k)
         tgt.location = (0, -0.3 * k, 1.32 + 0.2 * k)
         for q, p in enumerate(back):
-            on = min(1, max(0, (t - 0.12 - q * 0.055) / 0.07))
-            p.root.location = (pos[q + 3][0], pos[q + 3][1], -2.3 * (1 - on))
+            on = ss(t, 0.1 + q * 0.045, 0.42 + q * 0.045)
+            px, py = pos[q + 3]
+            p.root.location = (px + (1 if px > 0 else -1) * 4.2 * (1 - on), py, 0.025 * (1 - math.cos(i * 0.5 + q)) * (1 - on))
+            p.root.rotation_euler = (0, 0.06 * math.sin(i * 0.25 + q) * (1 - on), (1 if px > 0 else -1) * 1.0 * (1 - on))
         for q, p in enumerate(ps):
             idle(p, i, q, base=(0, 0, 0.35 * math.sin(q * 2.1) * k))
     return up
@@ -741,13 +829,16 @@ def s08():
     def up(i, n):
         t = i / n
         mv(t)
-        k = max(0, math.sin(i * 0.75))
-        p.pose_arm("R", (1.55, 0, 0.0), (0.35 + 0.5 * k, 0, 0))
+        k = math.sin(i * 0.5)
+        p.pose_arm("R", (1.55, 0, 0.0), (0.6 + 0.35 * k, 0, 0))
         idle(p, i, 3, base=(0.1, 0, 0))
-        a.hide_render = t < 0.12
-        b.hide_render = t < 0.24
+        p.pose_arm("R", (1.55 + 0.08 * k, 0, 0.0), (0.6 + 0.35 * k, 0, 0))
+        for o, t0 in ((a, 0.06), (b, 0.18)):                   # as letras brotam da pedra
+            u = ss(t, t0, t0 + 0.16)
+            o.scale = (0.7 + 0.3 * u, 0.7 + 0.3 * u, 1)
+            o.location[1] = -0.93 + 0.165 * u
         for q, l in enumerate(tl):
-            l.data.energy = 32 + 6 * math.sin(i * 1.7 + q * 2)
+            l.data.energy = 32 + 5 * math.sin(i * 0.5 + q * 2)
     return up
 
 
@@ -834,7 +925,8 @@ def s10():
         idle(j, i, 5, base=(-0.38, 0, -0.1))
         idle(p1, i, 7, base=(-0.25, 0, 0))
         idle(p2, i, 9, base=(-0.25, 0, 0))
-        b.rotation_euler = (0.04 * math.sin(i * 0.12), 0, 0.03 * math.sin(i * 0.1))
+        b.rotation_euler = (0.07 * math.sin(i * 0.11), 0.03 * math.sin(i * 0.08), 0.05 * math.sin(i * 0.09))
+        vida(i)
     return up
 
 
@@ -844,6 +936,7 @@ def leve(f):
         up = f()
         c = bpy.context.scene.cycles
         c.max_bounces, c.diffuse_bounces, c.glossy_bounces, c.transmission_bounces = 3, 2, 1, 0
+        c.denoising_quality, c.denoising_prefilter = "BALANCED", "FAST"
         for m in bpy.data.materials:
             b = m.node_tree and m.node_tree.nodes.get("Principled BSDF")
             if b:

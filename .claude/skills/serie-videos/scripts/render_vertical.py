@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Renderiza em 9:16 os quadros de um filme do clay-doc (o render.py original só faz 16:9).
 
-  python3 render_vertical.py PASTA --saida plates [--tam 720x1280] [--spp 6] [--passo 3] [--paralelo 1] [--so s01,s02]
+  python3 render_vertical.py PASTA --saida plates [--tam 720x1280] [--spp 6] [--passo 1] [--paralelo 1] [--so s01,s02]
 
-Lê plan.json (scripts/plan.py do clay-doc). --passo 3 = 8 poses por segundo, cara de stop-motion.
+Lê plan.json (scripts/plan.py do clay-doc). --passo 1 = 24 quadros por segundo, movimento fluido (3 = cara de stop-motion, 3x mais rápido).
 Quadro que já existe é pulado: se cair no meio, é só rodar de novo.
 """
 import argparse
@@ -20,7 +20,7 @@ ap.add_argument("pasta")
 ap.add_argument("--saida", default="plates")
 ap.add_argument("--tam", default="720x1280")
 ap.add_argument("--spp", type=int, default=6)
-ap.add_argument("--passo", type=int, default=3)
+ap.add_argument("--passo", type=int, default=1)
 ap.add_argument("--paralelo", type=int, default=1)
 ap.add_argument("--so", default="")
 a = ap.parse_args()

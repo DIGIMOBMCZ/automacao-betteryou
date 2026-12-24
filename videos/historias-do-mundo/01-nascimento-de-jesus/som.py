@@ -103,11 +103,11 @@ for c in ("s04a", "s04b", "s05", "s10"):
     cama(c, np.sin(2 * np.pi * 4300 * tt) * (np.sin(2 * np.pi * 21 * tt) > 0.2) * (np.sin(2 * np.pi * 0.9 * tt) > 0.1), 0.006)
 a0, n = ini["s01"]
 for k in range(n):
-    if k and int(k * 0.42 / np.pi) != int((k - 1) * 0.42 / np.pi):
+    if k and int(k * 0.2 / np.pi) != int((k - 1) * 0.2 / np.pi):
         soma(fx, batida(150, 0.09, 500), a0 + k / 24, 0.10)
 a0, n = ini["s04a"]
 for k in range(1, n // 2):
-    if np.sin(k * 1.1) > 0 >= np.sin((k + 1) * 1.1):
+    if np.sin(k * 0.62) > -0.95 >= np.sin((k + 1) * 0.62):
         soma(fx, batida(170), a0 + k / 24, 0.42)
 a0, n = ini["s05"]
 cr = np.zeros(int(n / 24 * SR))
@@ -118,7 +118,7 @@ for q, m in enumerate((84, 88, 91, 96)):
     soma(fx, sino(m, 3), a0 + n / 24 * 0.42 + q * 0.09, 0.10)
 a0, n = ini["s08"]
 for k in range(1, n):
-    if np.sin(k * 0.75) > 0 >= np.sin((k + 1) * 0.75):
+    if np.sin(k * 0.5) > -0.95 >= np.sin((k + 1) * 0.5):
         soma(fx, batida(2100, 0.1, 6000), a0 + k / 24, 0.09)
 c = next(l["start"] for l in plan["lines"] if l.get("card"))
 tt = np.arange(int(2.2 * SR)) / SR

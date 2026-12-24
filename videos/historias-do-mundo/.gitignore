@@ -1,6 +1,5 @@
 plates/
 preview/
-audio/*.wav
+*.wav
 *.mp4
 __pycache__/
-_imagem.mp4
