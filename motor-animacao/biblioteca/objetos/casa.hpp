@@ -2,7 +2,7 @@
 #pragma once
 #include "objetos.hpp"
 
-struct MatsCena { int ladrilho, parede, paredeQuarto, azulejo, assoalho, geladeira, xadrez, nota, pizza, massa, calc, tecla, teclaC, tela, aluguel, banco, bilhete, calend[6], quadro, amarela, rosa, telha, cimento, contrato, lencol, papel, moeda, boleto, telas[4]; };
+struct MatsCena { int ladrilho, parede, paredeQuarto, azulejo, assoalho, geladeira, xadrez, nota, pizza, massa, calc, tecla, teclaC, tela, aluguel, banco, bilhete, calend[11], quadro, amarela, rosa, telha, cimento, contrato, lencol, papel, moeda, boleto, telas[4]; };
 inline void retangulo(Malha& b, float x, float y, float z, float hx, float hy, float escUv) {   // face para -Z, uv.x em ±escUv/2
   float k = escUv * .5f / hx; b.quad({{x - hx, y - hy, z}, {0, 0, -1}, {-hx * k, -hy * k}}, {{x + hx, y - hy, z}, {0, 0, -1}, {hx * k, -hy * k}}, {{x + hx, y + hy, z}, {0, 0, -1}, {hx * k, hy * k}}, {{x - hx, y + hy, z}, {0, 0, -1}, {-hx * k, hy * k}});
 }
@@ -37,14 +37,14 @@ inline void paredeComJanela(Malha& b, int mat, float x0, float x1, float y1, flo
 inline void lustre(Malha& b, const Mats& M, float bal) { Lugar l(b, girarZ(bal)); b.novoObjeto(); b.mat = M.navy; b.tubo({{0, 0, 0}, {0, -.62f, 0}}, [](float) { return .007f; }, 6); b.novoObjeto(); b.mat = M.coral; b.torno({{.17f, -.80f}, {.165f, -.79f}, {.06f, -.64f}, {.02f, -.60f}}, 28); b.novoObjeto(); b.mat = M.luz; b.esfera({0, -.79f, 0}, .055f, 10); }
 inline void quadroParede(Malha& b, const Mats& M, int img, float hx, float hy) { b.novoObjeto(); b.mat = M.madeira; b.caixa({0, 0, 0}, {hx + .035f, hy + .035f, .018f}, .01f, 1); b.novoObjeto(); b.mat = img; retangulo(b, 0, 0, -.0195f, hx, hy, .6f); }
 // Cozinha alugada: aberta à esquerda para o sol entrar
-inline void cozinha(Malha& b, const Mats& M, const MatsCena& N, float bal) {
+inline void cozinha(Malha& b, const Mats& M, const MatsCena& N, float bal, bool comLustre = true) {
   b.novoObjeto(); b.mat = N.ladrilho; b.placa({-6, 0, -2}, {-6, 0, 5.4f}, {4, 0, 5.4f}, {4, 0, -2});
   paredeComJanela(b, N.parede, -6, 4, 6.2f, 5.2f, -1.0f, 1.80f, .48f, .50f); { Lugar l(b, mover(-1.0f, 1.80f, 5.18f)); janela(b, M, .48f, .50f); for (int s = -1; s <= 1; s += 2) { b.novoObjeto(); b.mat = M.coral; for (int k = 0; k < 6; k++) b.caixa({s * (.40f + k * .045f), .04f, -.09f - .018f * (k & 1)}, {.027f, .62f, .014f}, .012f, 2); } b.novoObjeto(); b.mat = M.madeiraEsc; b.tubo({{-.8f, .66f, -.10f}, {.8f, .66f, -.10f}}, [](float) { return .016f; }, 8); }
   b.novoObjeto(); b.mat = N.azulejo; b.quad({{-6, 0, 5.19f}, {0, 0, -1}, {-6, 0}}, {{4, 0, 5.19f}, {0, 0, -1}, {4, 0}}, {{4, 1.12f, 5.19f}, {0, 0, -1}, {4, 1.12f}}, {{-6, 1.12f, 5.19f}, {0, 0, -1}, {-6, 1.12f}}); b.novoObjeto(); b.mat = M.navy; b.caixa({-1, 1.13f, 5.18f}, {5, .022f, .02f}, .006f, 1);
   { Lugar l(b, mover(1.22f, 0, 4.72f) * girarY(6)); geladeira(b, M, N); }
   { Lugar l(b, mover(.28f, 2.02f, 5.17f) * girarZ(-4)); quadroParede(b, M, N.quadro, .19f, .15f); }
   b.novoObjeto(); b.mat = M.madeira; b.caixa({.25f, 1.52f, 5.06f}, {.36f, .018f, .12f}, .006f, 1); for (int k = 0; k < 4; k++) { b.novoObjeto(); b.mat = k & 1 ? M.turq : M.ouro; b.torno({{0, 0}, {.055f, 0}, {.06f, .02f}, {.06f, .12f}, {.045f, .14f}, {.05f, .15f}, {.05f, .17f}, {0, .175f}}, 20, {.02f + k * .15f, 1.538f, 5.05f}); }
-  { Lugar l(b, mover(.0f, 3.15f, 3.5f)); lustre(b, M, bal); }
+  if (comLustre) { Lugar l(b, mover(.0f, 3.15f, 3.5f)); lustre(b, M, bal); }
 }
 inline void cadeira(Malha& b, const Mats& M) { b.novoObjeto(); b.mat = M.madeira; b.caixa({0, .45f, 0}, {.21f, .02f, .21f}, .01f, 1); for (int i = 0; i < 4; i++) b.caixa({(i & 1 ? .17f : -.17f), .22f, (i & 2 ? .17f : -.17f)}, {.018f, .22f, .018f}, .006f, 1); for (int s = -1; s <= 1; s += 2) b.caixa({s * .18f, .70f, .19f}, {.018f, .26f, .018f}, .006f, 1); for (float y : {.62f, .76f, .90f}) b.caixa({0, y, .19f}, {.2f, .03f, .012f}, .006f, 1); }
 inline void calculadora(Malha& b, const MatsCena& N) {   // em pé, 62 x 86 cm, base na origem
@@ -63,7 +63,7 @@ inline void pizza(Malha& b, const Mats& M, const MatsCena& N, const std::functio
 inline void cama(Malha& b, const Mats& M, const MatsCena& N) {   // comprimento em X, cabeceira em -X
   b.novoObjeto(); b.mat = M.madeira; b.caixa({0, .24f, 0}, {1.02f, .09f, .52f}, .02f, 2); for (int i = 0; i < 4; i++) { b.novoObjeto(); b.mat = M.madeiraEsc; b.caixa({(i & 1 ? .95f : -.95f), .08f, (i & 2 ? .45f : -.45f)}, {.04f, .08f, .04f}, .01f, 1); }
   b.novoObjeto(); b.mat = M.madeira; b.caixa({-1.05f, .55f, 0}, {.04f, .52f, .56f}, .035f, 3); b.novoObjeto(); b.mat = M.branco; b.caixa({0, .42f, 0}, {.99f, .12f, .50f}, .07f, 5);
-  b.novoObjeto(); b.mat = N.lencol; b.caixa({.36f, .43f, 0}, {.65f, .125f, .515f}, .07f, 5); b.novoObjeto(); b.mat = M.creme; b.caixa({-.24f, .445f, 0}, {.09f, .125f, .52f}, .06f, 4); b.novoObjeto(); b.mat = M.tecido; b.caixa({-.72f, .59f, .03f}, {.22f, .07f, .36f}, .065f, 5);
+  b.novoObjeto(); b.mat = N.lencol; b.caixa({.36f, .43f, 0}, {.65f, .125f, .515f}, .07f, 5); b.novoObjeto(); b.mat = M.tecido; b.caixa({-.72f, .59f, .03f}, {.22f, .07f, .36f}, .065f, 5);
 }
 inline void quarto(Malha& b, const Mats& M, const MatsCena& N) {
   b.novoObjeto(); b.mat = N.assoalho; b.quad({{-6, 0, -2}, {0, 1, 0}, {-6, -2}}, {{-6, 0, 5.4f}, {0, 1, 0}, {-6, 5.4f}}, {{4, 0, 5.4f}, {0, 1, 0}, {4, 5.4f}}, {{4, 0, -2}, {0, 1, 0}, {4, -2}});
@@ -72,7 +72,7 @@ inline void quarto(Malha& b, const Mats& M, const MatsCena& N) {
   { Lugar l(b, mover(.05f, 0, 4.25f)); cama(b, M, N); }
   { Lugar l(b, mover(-1.36f, 0, 4.55f)); b.novoObjeto(); b.mat = M.turq; b.caixa({0, .26f, 0}, {.20f, .26f, .20f}, .02f, 2); b.novoObjeto(); b.mat = M.ouro; b.esfera({0, .34f, -.21f}, .02f, 6); Lugar k(b, mover(0, .52f, 0)); abajur(b, M); }
   { Lugar l(b, mover(1.36f, 0, 4.0f) * girarY(-14)); caixaMudanca(b, M, {.26f, .22f, .24f}, M.cozinha); } { Lugar l(b, mover(1.38f, .445f, 4.02f) * girarY(10)); caixaMudanca(b, M, {.20f, .14f, .18f}, -1); }
-  b.novoObjeto(); b.mat = M.coral; b.torno({{.0f, .008f}, {.80f, .008f}, {.82f, .004f}, {.82f, 0}}, 48, {.05f, 0, 2.95f}); b.novoObjeto(); b.mat = M.creme; b.torno({{.0f, .012f}, {.62f, .012f}, {.63f, .008f}}, 48, {.05f, 0, 2.95f});
+  b.novoObjeto(); b.mat = M.coral; b.torno({{.0f, .008f}, {.80f, .008f}, {.82f, .004f}, {.82f, 0}}, 48, {.05f, 0, 2.45f}); b.novoObjeto(); b.mat = M.creme; b.torno({{.0f, .012f}, {.62f, .012f}, {.63f, .008f}}, 48, {.05f, 0, 2.45f}); b.novoObjeto(); b.mat = M.tecido; b.caixa({-.66f, .075f, 2.50f}, {.24f, .065f, .22f}, .06f, 5);
 }
 inline void telhado(Malha& b, const MatsCena& N, float x0, float x1, float y, float z, float prof) { b.mat = N.telha; int n = (int)((x1 - x0) / .19f); for (int i = 0; i <= n; i++) for (int j = 0; j < 5; j++) { if (!(i % 6) && !j) b.novoObjeto(); float x = x0 + i * .19f, t0 = j / 5.f, t1 = t0 + .25f; b.tubo({{x, y + prof * .5f * t0 + .02f, z + prof * t0}, {x, y + prof * .5f * t1, z + prof * t1}}, [](float) { return .085f; }, 8); } }
 inline void casinha(Malha& b, const Mats& M, const MatsCena& N, int parede, float larg, bool porta) {   // fachada em -Z
@@ -93,15 +93,17 @@ inline void placaAluguel(Malha& b, const Mats& M, const MatsCena& N, float h, fl
   Lugar l(b, mover(0, h, 0) * girarZ(ang)); b.novoObjeto(); b.mat = M.branco; b.caixa({0, 0, 0}, {.62f, .27f, .035f}, .03f, 3); b.novoObjeto(); b.mat = N.aluguel; retangulo(b, 0, 0, -.0365f, .57f, .225f, 1.f);
 }
 inline void seta(Malha& b, const Mats& M, float h) { b.novoObjeto(); b.mat = M.coral; b.caixa({0, h / 2 - .1f, 0}, {.09f, max(.02f, h / 2 - .1f), .05f}, .02f, 2); b.novoObjeto(); prisma(b, {{-.25f, h - .22f}, {.25f, h - .22f}, {0, h + .12f}}, -.05f, .05f); }
-inline void balaoCasa(Malha& b, const Mats& M, float cheio) {   // centro na base
-  Lugar l(b, M34{{.55f + .45f * cheio, 0, 0}, {0, .22f + .78f * cheio, 0}, {0, 0, .35f + .65f * cheio}, {}}); float m = 1 - cheio; Lugar k(b, girarZ(m * 14));
-  b.novoObjeto(); b.mat = M.turq; b.caixa({0, .30f, 0}, {.34f, .28f, .24f}, .13f, 6); b.novoObjeto(); b.mat = M.pinturaCoral; for (int k = 0; k < 5; k++) { float hx = .40f - .085f * k, r = .095f - .008f * k, y = .60f + .095f * k; std::vector<V3> c; for (int i = 0; i <= 8; i++) c.push_back({-hx + hx * .25f * i, y, 0}); for (float z : {-.09f, .09f}) { Lugar q(b, mover(0, 0, z * (1 - .18f * k))); b.tubo(c, [=](float) { return r; }, 14); b.esfera({-hx, y, 0}, r, 9); b.esfera({hx, y, 0}, r, 9); } }
+inline void balaoCasa(Malha& b, const Mats& M, float cheio) {   // centro na base; vazio = murcho, não menor
+  float m = 1 - cheio; Lugar l(b, M34{{1 + .22f * m, 0, 0}, {.08f * m, .20f + .80f * cheio, 0}, {0, 0, .45f + .55f * cheio}, {}});
+  b.novoObjeto(); b.mat = M.turq; b.caixa({0, .30f, 0}, {.32f, .29f, .24f}, .13f, 6);
+  { Lugar r(b, mover(.10f * m, .56f, 0) * girarZ(-26 * m)); b.novoObjeto(); b.mat = M.pinturaCoral; std::vector<V2> tri{{-.33f, 0}, {.33f, 0}, {0, .27f}}; prisma(b, tri, -.20f, .20f);
+    for (int s = -1; s <= 1; s += 2) { Lugar q(b, mover(s * .215f, .175f, 0) * girarZ(s * -(41 - 22 * m * (s > 0)))); b.novoObjeto(); b.caixa({0, 0, 0}, {.315f, .075f, .30f}, .073f, 6); } }
   b.novoObjeto(); b.mat = M.pinturaBranca; b.caixa({-.12f, .24f, -.225f}, {.075f, .14f, .03f}, .03f, 3); b.novoObjeto(); b.mat = M.ouro; b.caixa({.14f, .32f, -.225f}, {.08f, .08f, .03f}, .03f, 3); b.novoObjeto(); b.mat = M.turq; b.torno({{.05f, -.06f}, {.015f, 0}, {.03f, .04f}}, 12);
 }
 inline void fachadaBanco(Malha& b, const Mats& M, const MatsCena& N) {
   b.novoObjeto(); b.mat = N.cimento; b.placa({-14, 0, -4}, {-14, 0, 5.6f}, {14, 0, 5.6f}, {14, 0, -4}); b.novoObjeto(); b.mat = N.ladrilho; b.placa({-3, .004f, 4.3f}, {-3, .004f, 9}, {3, .004f, 9}, {3, .004f, 4.3f});
   for (int s = -1; s <= 1; s += 2) { b.novoObjeto(); b.mat = M.reboco; b.caixa({s * 3.35f, 2.6f, 5.0f}, {2.0f, 2.6f, .35f}, .03f, 1); b.novoObjeto(); b.mat = M.vidro; b.caixa({s * 2.35f, 1.35f, 4.66f}, {.72f, 1.15f, .03f}, .01f, 1); b.novoObjeto(); b.mat = M.creme; b.torno({{.26f, 0}, {.26f, .10f}, {.19f, .16f}, {.175f, 2.55f}, {.24f, 2.62f}, {.26f, 2.72f}}, 28, {s * 1.52f, 0, 4.35f}); { Lugar l(b, mover(s * 1.05f, 0, 2.95f)); vasoEspada(b, M, s + 5); } }
-  b.novoObjeto(); b.mat = M.navy; b.caixa({0, 3.15f, 4.55f}, {5.4f, .42f, .55f}, .03f, 2); b.novoObjeto(); b.mat = M.creme; b.caixa({0, 2.70f, 4.45f}, {5.45f, .05f, .62f}, .02f, 2); b.novoObjeto(); b.mat = N.banco; retangulo(b, 0, 3.15f, 3.995f, .92f, .36f, 1.f); b.novoObjeto(); b.mat = M.reboco; b.caixa({0, 5.2f, 5}, {5.4f, 1.7f, .35f}, .03f, 1); for (int k = -2; k <= 2; k++) { b.novoObjeto(); b.mat = M.vidro; b.caixa({k * 1.1f, 4.7f, 4.66f}, {.36f, .6f, .03f}, .01f, 1); }
+  b.novoObjeto(); b.mat = M.navy; b.caixa({0, 3.15f, 4.55f}, {5.4f, .42f, .55f}, .03f, 2); b.novoObjeto(); b.mat = M.creme; b.caixa({0, 2.70f, 4.45f}, {5.45f, .05f, .62f}, .02f, 2); b.novoObjeto(); b.mat = N.banco; retangulo(b, .46f, 3.15f, 3.995f, .92f, .36f, 1.f); b.novoObjeto(); b.mat = M.reboco; b.caixa({0, 5.2f, 5}, {5.4f, 1.7f, .35f}, .03f, 1); for (int k = -2; k <= 2; k++) { b.novoObjeto(); b.mat = M.vidro; b.caixa({k * 1.1f, 4.7f, 4.66f}, {.36f, .6f, .03f}, .01f, 1); }
   b.novoObjeto(); b.mat = N.parede; b.caixa({0, 1.4f, 8.6f}, {3, 1.6f, .1f}, .01f, 1);
 }
 inline void portaGiratoria(Malha& b, const Mats& M, float ang) {   // centro na origem, raio 1.05

@@ -24,20 +24,33 @@ struct Palco {
   Peca& letra(const std::string& s, V2 p, float a, V3 cor, float linha = 0) { Peca& q = ov.add(f.texto(s, p, a), cor, linha); q.toon = false; return q; }
   float larg(const std::string& s, float a) const { float l; f.texto(s, {}, a, {}, &l); return l; }
   void selo(const std::string& s, V2 c, float a, V3 cor, float g, float e) {   // texto com contorno, giro e pulo
-    if (e <= .02f) return; Peca& q = ov.add(f.texto(s, c, a, giro(g, c, {}, e)), cor, 0); q.toon = false;
+    if (e <= .25f) return;
+    Peca& q = ov.add(f.texto(s, c, a, giro(g, c, {}, e)), cor, 0); q.toon = false;
   }
   void pino(V2 c, float k) {
-    if (k <= .02f) return; auto P = [&](float x, float y) { return c + V2{x, y} * k; };
+    if (k <= .02f) return;
+    auto P = [&](float x, float y) { return c + V2{x, y} * k; };
     Peca& p = ov.add(mancha({P(0, -52), P(-18, -25), P(-26, -2), P(-18, 18), P(0, 26), P(18, 18), P(26, -2), P(18, -25)}), hex(0xe2502f), 0); p.volume = 8 * k; ov.risco(oval(c, 9.5f * k, 9.5f * k), {1, 1, 1});
   }
   static std::string limpa(std::string s) { while (!s.empty() && (s.back() == '.' || s.back() == ',' || s.back() == ':')) s.pop_back(); return s; }
+  void aviso() { letra("Exemplo ilustrativo.", {540, -1195}, 27, {1, 1, 1}); letra("Sujeito a análise de crédito.", {540, -1236}, 27, {1, 1, 1}); }
   void legenda() {
     struct Bl { std::vector<Palavra> w; }; std::vector<Bl> bl;
-    for (auto& c : T.c) { Bl b; size_t ch = 0; for (size_t i = 0; i < c.w.size(); i++) { size_t n = limpa(c.w[i].p).size(); if (!b.w.empty() && (b.w.size() == 4 || ch + n + 1 > 19)) { bl.push_back(b); b.w.clear(); ch = 0; } b.w.push_back(c.w[i]); ch += n + 1; char u = c.w[i].p.back(); if (u == '.' || u == ',' || u == ':' || u == '?') { bl.push_back(b); b.w.clear(); ch = 0; } } if (!b.w.empty()) bl.push_back(b); }
+    static const std::vector<std::string> solta{"a", "o", "e", "é", "de", "do", "da", "no", "na", "um", "uma", "que", "até", "por", "me", "seu", "tua", "Só"}, num{"dois", "três", "quatro", "cinco", "dez", "mil", "cem", "duzentos", "trezentos"};
+    auto tem = [](const std::vector<std::string>& v, const std::string& p) { return std::find(v.begin(), v.end(), p) != v.end(); };
+    auto frase = [&](const std::vector<Palavra>& w) {   // menor custo: não termina em palavra solta nem parte um número
+      int n = w.size(); std::vector<float> c(n + 1, 1e9f); std::vector<int> de(n + 1, 0); c[0] = 0;
+      for (int b = 1; b <= n; b++) for (int a = max(0, b - 4); a < b; a++) {
+        size_t ch = b - a - 1; for (int k = a; k < b; k++) ch += limpa(w[k].p).size(); if (ch > 22 && b - a > 1) continue; float x = 1; std::string u = limpa(w[b - 1].p);
+        if (b < n) { if (tem(solta, u)) x += 4; std::string s = limpa(w[b].p); if (tem(num, u) && (tem(num, s) || s == "e")) x += 9; if (u == "e" && tem(num, s)) x += 9; } if (b - a == 1 && n > 1) x += .8f; if (c[a] + x < c[b]) c[b] = c[a] + x, de[b] = a;
+      }
+      std::vector<Bl> r; for (int b = n; b > 0; b = de[b]) r.push_back({std::vector<Palavra>(w.begin() + de[b], w.begin() + b)}); bl.insert(bl.end(), r.rbegin(), r.rend());
+    };
+    std::vector<Palavra> at; for (auto& c : T.c) { for (auto& w : c.w) { at.push_back(w); char u = w.p.back(); if (u == '.' || u == ',' || u == ':' || u == '?') { frase(at); at.clear(); } } if (!at.empty()) frase(at); at.clear(); }
     for (size_t k = 0; k < bl.size(); k++) {
-      float a = bl[k].w[0].i, b = k + 1 < bl.size() ? min(bl[k + 1].w[0].i, bl[k].w.back().f + .35f) : T.total; if (ta < a - .001f || ta >= b) continue;
+      float a = k ? bl[k].w[0].i : 0, b = k + 1 < bl.size() ? min(bl[k + 1].w[0].i, bl[k].w.back().f + .35f) : T.total; if (ta < a - .001f || ta >= b - .001f) continue;
       float alt = 76, esp = 22, tot = 0; std::vector<float> l; auto med = [&] { l.clear(); tot = esp * (bl[k].w.size() - 1); for (auto& w : bl[k].w) { l.push_back(larg(limpa(w.p), alt)); tot += l.back(); } }; med(); if (tot > 830) { esp *= 830 / tot; alt *= 830 / tot; med(); }
-      float e = .86f + .14f * mola(ta - a + .05f), x = 540 - tot / 2; V2 cen{540, -1120};
+      float e = .86f + .14f * (k ? mola(ta - a + .05f) : 1), x = 540 - tot / 2; V2 cen{540, -1120};
       for (size_t i = 0; i < l.size(); i++) { bool at = ta >= bl[k].w[i].i && (i + 1 == l.size() || ta < bl[k].w[i + 1].i); Peca& q = ov.add(f.texto(limpa(bl[k].w[i].p), {x + l[i] / 2, cen.y}, alt, giro(0, cen, {}, e)), at ? hex(0xf6bd27) : V3{1, 1, 1}, 0); q.toon = false; x += l[i] + esp; }
     }
   }

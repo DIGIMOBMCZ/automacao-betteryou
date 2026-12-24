@@ -15,7 +15,7 @@ inline Mats criarMats(Cena& c, const Fonte& f) {
   return M;
 }
 
-inline void orla(Cena& c, const Mats& M, bool primeiro = true) {
+inline void orla(Cena& c, const Mats& M, bool primeiro = true, bool comKombi = true) {
   Malha& b = c.malha;
   auto plano = [&](int mat, float x0, float x1, float z0, float z1, float y0, float y1) { b.novoObjeto(); b.mat = mat; V3 n = norm({y0 - y1, x1 - x0, 0}); b.quad({{x0, y0, z0}, n, {}}, {{x1, y1, z0}, n, {}}, {{x1, y1, z1}, n, {}}, {{x0, y0, z1}, n, {}}); };
   plano(M.calcada, -1.9f, 1.3f, -3, 75, 0, 0); plano(M.areia, -14, -2.0f, -3, 160, -1.35f, -.12f); plano(M.mar, -400, -2.2f, -3, 1500, -.36f, -.36f); plano(M.asfalto, 1.4f, 7.6f, -3, 160, -.13f, -.13f); plano(M.grama, 7.6f, 90, -3, 260, 0, 0);
@@ -27,7 +27,7 @@ inline void orla(Cena& c, const Mats& M, bool primeiro = true) {
   { Lugar l(b, mover(-.76f, 0, 3.98f) * girarY(9)); caixaMudanca(b, M, {.33f, .24f, .26f}, M.cozinha); } { Lugar l(b, mover(-.72f, .485f, 3.99f) * girarY(-7)); caixaMudanca(b, M, {.27f, .18f, .23f}, M.etiqueta); } { Lugar l(b, mover(-.69f, .85f, 4.0f)); abajur(b, M); }
   { Lugar l(b, mover(-1.04f, 0, 3.36f) * girarY(24)); caixaMudanca(b, M, {.19f, .095f, .17f}, -1); }
   { Lugar l(b, mover(-1.22f, 0, 7.9f) * girarY(8)); carrinhoCoco(b, M); }
-  { Lugar l(b, mover(2.42f, -.13f, 12.2f) * girarY(17)); kombi(b, M); }
+  if (comKombi) { Lugar l(b, mover(2.42f, -.13f, 12.2f) * girarY(17)); kombi(b, M); }
   { Lugar l(b, mover(-1.45f, 0, 14.5f) * girarY(75)); banco(b, M); }
   { Lugar l(b, mover(1.08f, 0, 16.5f)); poste(b, M); } { Lugar l(b, mover(1.08f, 0, 29)); poste(b, M); } { Lugar l(b, mover(1.08f, 0, 42)); poste(b, M); }
   struct Cq { float x, z, h, i; } cq[] = {{-2.5f, 12.5f, 6.6f, .9f}, {-2.9f, 20, 7.6f, -.5f}, {-3.1f, 29, 7.2f, .9f}, {-2.7f, 39, 8, -.7f}, {-3.2f, 52, 7.4f, .8f}, {-2.8f, 68, 7.8f, .5f}, {8.6f, 27, 7.8f, -1.1f}, {8.9f, 37, 8.2f, -.6f}, {8.4f, 50, 7.6f, -.9f}};

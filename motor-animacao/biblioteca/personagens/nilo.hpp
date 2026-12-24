@@ -1,12 +1,9 @@
 // Seu Nilo: chapéu de palha, bigodão e camisa florida. Reconhecível pela silhueta.
 #pragma once
 #include "rosto.hpp"
-struct PoseNilo { Rosto rosto; float cabeca = -4, corpo = 1.5f, respira = 0, chave = -13; V2 maoD{52, 141}, cotD{45, 104}, maoE{-27, 72}, cotE{-47, 91}, peE{-14, 0}, peD{15, 0}; bool temChave = true; };
+struct PoseNilo { Rosto rosto; float cabeca = -4, corpo = 1.5f, respira = 0, chave = -13; V2 maoD{52, 141}, cotD{45, 104}, maoE{-27, 72}, cotE{-47, 91}, peE{-14, 0}, peD{15, 0}; bool temChave = true, chapeu = true, aponta = false; };
 
-inline Desenho nilo(const PoseNilo& o) {
-  Desenho d; const V3 PELE = hex(0xffffff), CAMISA = hex(0xe2502f), CALCA = hex(0x2f4a86), PALHA_ = hex(0xf0cf7c), BIG = hex(0x5b3a22), OURO = hex(0xf6bd27), COURO = hex(0x8a5128);
-  T2 tb = giro(o.corpo, {0, 60}), tc = giro(o.cabeca + o.corpo, {0, 122}, {1.5f, o.respira * 1.5f});
-  auto camisaTex = [](V2 p, V3 c) {   // folhas e flores claras
+inline V3 floral(V2 p, V3 c) {   // folhas e flores claras
     float g = 15.5f; int ix = (int)std::floor(p.x / g), iy = (int)std::floor(p.y / g);
     for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
       int a = ix + i, b = iy + j; V2 q = p - V2{(a + .5f + .3f * (hash(a, b, 1) - .5f) + (b & 1) * .5f) * g, (b + .5f + .3f * (hash(a, b, 2) - .5f)) * g};
@@ -15,7 +12,12 @@ inline Desenho nilo(const PoseNilo& o) {
       else { float c0 = std::cos(an), s0 = std::sin(an); V2 e{q.x * c0 + q.y * s0, 0}; (void)e; float g2 = hash(a, b, 4) * PI; float u = q.x * std::cos(g2) + q.y * std::sin(g2), v = -q.x * std::sin(g2) + q.y * std::cos(g2); float w = 2.5f * (1 - (u * u) / 42); if (std::fabs(u) < 6.4f && std::fabs(v) < w) return std::fabs(v) < .32f ? hex(0x23705c) : hex(0x3aa384); }
     }
     return c * (.97f + .05f * ruido(p.x * 3, p.y * 3));
-  };
+}
+
+inline Desenho nilo(const PoseNilo& o) {
+  Desenho d; const V3 PELE = hex(0xffffff), CAMISA = hex(0xe2502f), CALCA = hex(0x2f4a86), PALHA_ = hex(0xf0cf7c), BIG = hex(0x5b3a22), OURO = hex(0xf6bd27), COURO = hex(0x8a5128);
+  T2 tb = giro(o.corpo, {0, 60}), tc = giro(o.cabeca + o.corpo, {0, 122}, {1.5f, o.respira * 1.5f});
+  Textura camisaTex = floral;
   auto fio = [](float dx, float dy, float f, float k) { return Textura([=](V2 p, V3 c) { float n = fbm((p.x * dy - p.y * dx) * f, (p.x * dx + p.y * dy) * .12f, 3, 3); return c * (1 - k + 2 * k * n); }); };
   auto couro = [](V2 p, V3 c) { return c * (.88f + .24f * fbm(p.x * .8f, p.y * .8f)); };
   auto jeans = [](V2 p, V3 c) { return c * (.90f + .20f * fbm(p.x * .5f, p.y * .25f) + .05f * std::sin((p.x + p.y) * 5)); };
@@ -54,18 +56,21 @@ inline Desenho nilo(const PoseNilo& o) {
   for (int s = -1; s <= 1; s += 2) { Peca& c = d.add(mancha({{s * 18.f, 168}, {s * 26.f, 166}, {s * 27.f, 153}, {s * 24.5f, 143}, {s * 21.f, 148}, {s * 19.f, 158}}, tc), BIG); c.tex = preso(fio(0, 1, 1.5f, .30f), tc); c.volume = 1.5f; }
   T2 tch = tc; tch.d = tch.d + V2{0, 2.6f};
   Forma crab = mancha({{-46, 163}, {-34, 163.5f}, {-18, 165.5f}, {0, 166.5f}, {18, 165.5f}, {34, 163.5f}, {46, 163}, {41, 170.5f}, {24, 175.5f}, {0, 177.5f}, {-24, 175.5f}, {-41, 170.5f}}, tch);
-  { Peca& p = d.add(cab, PELE); p.volume = 5; p.projeta = {crab}; p.desl = {2, -5}; }
+  { Peca& p = d.add(cab, PELE); p.volume = 5; if (o.chapeu) p.projeta = {crab}; p.desl = {2, -5}; }
   for (int s = -1; s <= 1; s += 2) { Peca& c = d.risco(oval({s * 16.2f, 143}, 4.6f, 3.1f, tc), hex(0xf2a08e)); c.alfa = .75f; }
   olhos(d, o.rosto, tc, 9.2f, 151.5f); sobrancelhas(d, o.rosto, tc, 10.2f, 158.6f, hex(0x2c1a10));
   boca(d, o.rosto, tc, {0, 135.2f});
   { Peca& b = d.add(mancha({{0, 146}, {-6, 147}, {-13, 142.5f}, {-19.5f, 138}, {-24, 139.8f}, {-20.5f, 133}, {-12, 131.8f}, {-5, 134.5f}, {0, 137.2f}, {5, 134.5f}, {12, 131.8f}, {20.5f, 133}, {24, 139.8f}, {19.5f, 138}, {13, 142.5f}, {6, 147}}, tc), BIG); b.volume = 1.8f; b.silhueta = false;
     b.tex = [=](V2 p, V3 c) { V2 q = tc.inv(p) - V2{0, 141}; float s = q.x < 0 ? -1.f : 1.f; float n = fbm((q.y * 1.0f + s * q.x * .42f) * 1.7f, q.x * .10f, 5, 3); return c * (.62f + .85f * n); };
     d.risco(tubo({{0, 145.5f}, {0, 138}}, .4f, .3f, tc)); }
+  if (!o.chapeu) { Peca& p = d.add(mancha({{-24.5f, 158}, {-25, 168}, {-17, 177.5f}, {-3, 179.5f}, {12, 179}, {23, 171}, {24.5f, 158}, {17, 165}, {4, 168}, {-10, 166.5f}}, tc), BIG); p.tex = preso(fio(.3f, 1, 1.3f, .30f), tc); p.volume = 3; }
+  else {
   // chapéu
   Forma copa = mancha({{-22, 170}, {-22.5f, 182}, {-19.5f, 195}, {-11, 199.5f}, {-1, 196.2f}, {9, 200}, {18.5f, 196}, {22.5f, 183}, {22, 170}, {0, 172}}, tch);
   { Peca& p = d.add(copa, PALHA_); p.tex = preso(palha, tch); p.volume = 6; d.risco(tubo({{-3, 196}, {-1, 190}, {-4, 185}}, .5f, .3f, tch)); }
   { Peca& p = d.add(poli({{-26, 172}, {26, 172}, {26, 182.5f}, {0, 184.5f}, {-26, 182.5f}}, tch), hex(0x1f8f86), 3); p.recorte = {copa}; p.silhueta = false; p.toon = true; p.volume = 0; p.projeta = {mancha({{6, 200}, {40, 200}, {40, 165}, {9, 165}}, tch)}; p.desl = {0, 0}; }
   { Peca& p = d.add(crab, PALHA_); p.tex = preso(palha, tch); p.volume = 2.2f; d.risco(tubo({{-41, 166.3f}, {-20, 169.3f}, {0, 170.3f}, {20, 169.3f}, {41, 166.3f}}, .3f, .3f, tch), hex(0xa9752e)); }
+  }
 
   // braço erguido com a chave (na frente de tudo)
   { V2 om = tb({20, 113}), m = o.maoD; T2 tk = giro(o.chave, m, m);   // chave em torno da mão; origem local = mão
@@ -79,9 +84,10 @@ inline Desenho nilo(const PoseNilo& o) {
     for (float y : {27.5f, 32.f}) { Peca& p = d.add(caixa2(K({0, y}), 5.2f, 1.7f, 1.6f, g), OURO); p.volume = 1; }
     { V2 c = g(K({-9.6f, 49})); d.risco(oval(c, 1.4f, 3.4f, {}, 20), {1, 1, 1}); } }
     Peca& a = d.add(tubo({om, o.cotD, m + V2{-.5f, -4}}, 5.3f, 4.7f), PELE); a.volume = 2.2f;
-    Peca& mg = d.add(tubo({om, mix(om, o.cotD, .5f) + V2{0, .5f}, mix(om, o.cotD, .92f)}, 8.8f, 10.4f), CAMISA); mg.tex = manga(om, o.cotD, -20); mg.volume = 4; mg.projeta = {cab, crab}; mg.desl = {4, -9};
+    Peca& mg = d.add(tubo({om, mix(om, o.cotD, .5f) + V2{0, .5f}, mix(om, o.cotD, .92f)}, 8.8f, 10.4f), CAMISA); mg.tex = manga(om, o.cotD, -20); mg.volume = 4; mg.projeta = o.chapeu ? std::vector<Forma>{cab, crab} : std::vector<Forma>{cab}; mg.desl = {4, -9};
     Peca& pa = d.add(mancha({m + V2{-6, 4}, m + V2{0, 6.5f}, m + V2{6, 4.5f}, m + V2{6.6f, -2}, m + V2{3, -6.5f}, m + V2{-4, -6.5f}, m + V2{-6.8f, -2}}), PELE); pa.volume = 2;
     for (int i = 0; i < 3; i++) { V2 b = m + V2{-5.4f, 3.2f - i * 3.1f}; Peca& f = d.add(tubo({b, b + V2{4.5f, .8f}, b + V2{8.6f, .1f}}, 1.75f, 1.65f), PELE, 2.6f); f.volume = .8f; }
     Peca& po = d.add(tubo({m + V2{5.8f, -3.5f}, m + V2{5.2f, 1.5f}, m + V2{1.5f, 5.6f}}, 1.95f, 1.8f), PELE, 2.6f); po.volume = .8f; }
+  if (o.aponta) { V2 m = o.maoE; Peca& p = d.add(mancha({m + V2{-10, 3}, m + V2{-3, 9}, m + V2{6, 8}, m + V2{10, 1}, m + V2{6, -8}, m + V2{-4, -9}, m + V2{-10, -4}}), PELE); p.volume = 2.4f; for (int i = 0; i < 2; i++) d.risco(tubo({m + V2{-9.f + 1.5f * i, -1.f - 4 * i}, m + V2{-3, -2.f - 3.4f * i}}, .45f, .3f)); { Peca& t = d.add(tubo({m + V2{8, -3}, m + V2{9, 4}, m + V2{6, 10}}, 2.6f, 2.3f), PELE, 2.6f); t.volume = 1; } { Peca& q = d.add(oval(m + V2{-1, 3}, 5.4f, 5.6f), PELE); q.volume = 1.6f; d.risco(oval(m + V2{-1.2f, 4.2f}, 2.7f, 2.3f), hex(0xf6d6cc)); } }
   return d;
 }
