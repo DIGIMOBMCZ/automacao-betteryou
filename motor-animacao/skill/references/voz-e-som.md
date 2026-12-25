@@ -10,9 +10,11 @@ Tudo é preso à voz, então ela vem antes do desenho. Três caminhos:
 ```bash
 python3 ferramentas/voz_guia.py videos/<nome> modelos/voz.onnx              # provisória
 python3 ferramentas/voz_guia.py videos/<nome> mudo                          # sem modelo: só tempos estimados
-python3 ferramentas/tempos_da_voz.py videos/<nome> narracao.mp3 modelos/whisper   # voz de verdade
+python3 ferramentas/tempos_da_voz.py videos/<nome> narracao.mp3                    # voz de verdade
 ```
 Os três criam `voz.wav` e `tempos.json`. Trocou a voz, refaça tudo dali em diante: nada nos planos deve ter tempo fixo.
+
+A voz provisória sai um pouco diferente a cada vez: depois de desenhar, não rode a voz-guia de novo à toa. E não passe a provisória por `tempos_da_voz.py`: ela já vem com os tempos certos.
 
 Depois de `tempos_da_voz.py`, confira se o total bate com o áudio e se nenhuma cena ficou com menos de 0,4 s. Isso costuma ser palavra dita diferente do roteiro: corrija a coluna `Fala` para o que foi dito.
 

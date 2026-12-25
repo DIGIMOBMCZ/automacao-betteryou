@@ -7,11 +7,12 @@
 #include <chrono>
 #include "movimento/tempos.hpp"
 #include "movimento/curvas.hpp"
+#include <filesystem>
 #include PLANOS
 
 int main(int n, char** v) {
   if (n < 4) { fprintf(stderr, "uso: " PASTA "/filme altura fps saida [plano] [amostras]\n"); return 1; }
-  std::string pasta = PASTA, out = v[3]; int H = atoi(v[1]), fps = atoi(v[2]), so = n > 4 ? atoi(v[4]) : -1, am = n > 5 ? atoi(v[5]) : 0, W = H * 9 / 16;
+  std::string pasta = PASTA, out = v[3]; int H = atoi(v[1]), fps = atoi(v[2]), so = n > 4 ? atoi(v[4]) : -1, am = n > 5 ? atoi(v[5]) : 0, W = H * 9 / 16; std::filesystem::create_directories(out);
   Fonte f; if (!f.abrir("fontes/Baloo2-ExtraBold.ttf")) { fprintf(stderr, "fonte não encontrada\n"); return 1; }
   Tempos T; if (!T.abrir(pasta + "/tempos.json")) { fprintf(stderr, "tempos.json não encontrado\n"); return 1; }
   std::vector<Plano> pl = planos(T); auto t0 = std::chrono::steady_clock::now(); auto seg = [&] { return std::chrono::duration<float>(std::chrono::steady_clock::now() - t0).count(); };

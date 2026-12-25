@@ -17,13 +17,17 @@ Fale com o usuário em português simples, sem termos de programação.
 2. Entre em `motor-animacao/` e rode `ferramentas/preparar.sh`. Ele instala o que falta e baixa a voz provisória. Se algum download for bloqueado, siga com o modo `mudo` da voz-guia e avise em uma linha.
 3. `ferramentas/novo_video.sh <nome-curto>` cria `videos/<nome>/` com um modelo que já funciona.
 
+**Pedido só de roteiro e cenas:** pule o `preparar.sh` e o render. Basta copiar o motor, criar o vídeo, escrever os dois arquivos e estimar os tempos com a voz-guia no modo `mudo`, que não instala nada além de numpy e scipy.
+
+**Vídeo curto (menos de 15 s) ou só rascunho:** a estrutura encolhe para gancho, virada e piada final. A chamada pode ir só na legenda do post, e capa e render final ficam para depois do sim. Diga no recado o que foi inventado na história.
+
 ## O caminho
 
 | Passo | O que fazer | Leia antes |
 |---|---|---|
 | 1. Roteiro e cenas | Preencha `roteiro.md` e `cenas.md` | `references/roteiro.md` |
 | 2. Personagem | Só se for novo: ficha com 6 expressões | `references/personagens.md` |
-| **Parada 1** | Mostre roteiro, cenas e a ficha do personagem; espere o sim | |
+| **Parada 1** | Mostre roteiro, cenas e, se o personagem ainda não apareceu em vídeo, a ficha dele; espere o sim | |
 | 3. Voz | Gere ou receba a voz; ache o tempo de cada palavra | `references/voz-e-som.md` |
 | 4. Planos | Escreva `planos.hpp` | `references/planos.md` |
 | 5. Som | Escreva `som.py` | `references/voz-e-som.md` |
@@ -53,12 +57,13 @@ videos/<nome>/filme 640 24 saida/ -1 3                         # 3 imagens por p
 python3 ferramentas/folha.py saida/ saida/folhas               # junta em folhas para olhar
 videos/<nome>/filme 640 24 saida/ 4 6                          # 6 imagens só do plano 5 (conta do zero)
 ferramentas/fazer.sh <nome> 960 rascunho/                      # rascunho completo com som e conferência
+ferramentas/fazer.sh <nome> 960 rascunho/ 3 4                  # refaz só os planos 4 e 5 e junta tudo de novo
 ferramentas/fazer.sh <nome> 1920 final/                        # final
 ```
 
-Rode `fazer.sh` em segundo plano. Depois de mexer em um plano só, refaça só ele (`videos/<nome>/filme 960 24 rascunho/ <plano>`) e junte de novo com `ferramentas/montar.sh`.
+Rode `fazer.sh` em segundo plano: passa de 2 minutos mesmo em vídeo curto. Se a voz mudou, refaça todos os planos.
 
-O vídeo só está pronto quando `qualidade.py` termina com `0 falha(s)`. Ele mede tamanho, cortes, legenda nos pixels, câmera parada, textura fervendo e volume. O que ele não mede é bom gosto nem o som de fato: você não ouve, então diga isso e peça para o usuário ouvir.
+O vídeo só está pronto quando `qualidade.py` termina com `0 falha(s)`. Ele mede tamanho, cortes, legenda nos pixels e em cima da voz, câmera parada, textura fervendo e volume. O que ele não mede é bom gosto nem o som de fato: você não ouve, então diga isso e peça para o usuário ouvir.
 
 ## Entregar
 

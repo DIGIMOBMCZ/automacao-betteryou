@@ -15,6 +15,10 @@
 | Primeiro quadro sem legenda | Ela aparece desde o quadro zero; o primeiro quadro vira miniatura |
 | Antebraço virava um toco | Cotovelo para fora, mão a 30 cm ou mais dele |
 | Aviso de crédito sumia no fundo claro | Use sempre `P.aviso()`, que tem faixa escura |
+| Legenda em cima da boca ou dos olhos | Calcule com `P.naTela` e mude altura ou inclinação da câmera (ver `planos.md`) |
+| Legenda acende antes da fala | Pausa no meio da frase. As ferramentas já tratam; `palavras em cima da voz` avisa se escapar |
+| Faixa escura na borda de baixo do quadro | O chão acaba ali (rua, meio-fio). Aponte a câmera um pouco para cima ou recue o meio-fio |
+| Alguém atrás da grade aparece na frente | Recue o ator (ver Atores, em `planos.md`) |
 | Selo em cima do rosto ou da legenda | Selo entre y -300 e -560, ou ao lado do rosto; veja em 3 instantes |
 | Valor aparecia antes da palavra | Prenda com `T.w(cena, palavra)` |
 | Ponto minúsculo antes do selo nascer | `selo` some abaixo de 25% do tamanho; objeto 3D também precisa de tamanho mínimo |
@@ -31,7 +35,10 @@
 - **câmera sempre em movimento** falhou: falta a deriva no plano indicado.
 - **cortes no tempo da voz**: dois planos vizinhos quase iguais. Mude o enquadramento.
 - **legenda presa à palavra**: algo dourado cruzando a faixa da legenda, ou `tempos.json` trocado depois do render.
+- **palavras em cima da voz**: `tempos.json` não bate com `voz.wav`. Refaça os tempos.
 - **textura sem fervura**: detalhe fino demais ao longe. Aumente o detalhe ou o tamanho no quadro.
 - **volume**: rode `som.py` de novo; se persistir, um efeito está alto demais.
+
+A conferência não vê dois enquadramentos parecidos com fundos diferentes; isso é com o seu olho.
 
 Não afrouxe o limite para passar. Se a medida estiver errada para aquele caso, diga isso ao usuário com o número.

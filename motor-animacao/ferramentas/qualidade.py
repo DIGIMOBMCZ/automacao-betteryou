@@ -27,5 +27,11 @@ for f, t in zip(quadros, inicio):   # ignora os quadros em que outra palavra com
     j = [k for k in range(max(1, f - 3), min(n, f + 4)) if k == f or k not in set(quadros)]
     if j: er.append(j[int(np.argmax(mu[j]))] / 24 - t)
 er = np.abs(er); ver(np.percentile(er, 90) <= .08, "legenda presa à palavra", f"{(er <= .08).sum()} de {len(er)} dentro de 80 ms, medido nos pixels")
+# tempos x som: nenhuma palavra pode cair num trecho em que a voz está calada
+from scipy.io import wavfile
+sr, z = wavfile.read(f"{pasta}/voz.wav"); z = np.abs((z if z.ndim == 1 else z.mean(1)).astype(float)); h = sr // 100; z = z[:len(z) // h * h].reshape(-1, h).max(1); som = z > z.max() * .03
+if z.max() > 0:
+    mudas = [w["p"] for c in T["cenas"] for w in c["palavras"] if som[int(w["i"] * 100):max(int(w["i"] * 100) + 8, int(w["f"] * 100))].mean() < .35]; ver(len(mudas) <= max(1, .02 * len(inicio)), "palavras em cima da voz", f"{len(inicio) - len(mudas)} de {len(inicio)}" + (f"; sem som: {mudas[:6]}" if mudas else ""))
+else: print("aviso voz muda: tempos só estimados")
 s = subprocess.run(["ffmpeg", "-hide_banner", "-i", arq, "-af", "ebur128=peak=true", "-f", "null", "-"], capture_output=True, text=True).stderr[-900:]; I = float(re.search(r"I:\s+(-?[\d.]+) LUFS", s)[1]); P = float(re.search(r"Peak:\s+(-?[\d.]+)", s)[1]); ver(abs(I + 14) <= 1 and P <= -1, "volume", f"{I} LUFS, pico {P} dBTP")
 print(f"\n{falhas} falha(s)"); sys.exit(falhas > 0)

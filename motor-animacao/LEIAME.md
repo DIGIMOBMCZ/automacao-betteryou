@@ -7,7 +7,7 @@ Vídeos verticais em que o código desenha cada quadro (C++) e o FFmpeg monta. E
 ferramentas/preparar.sh                                           # instala o que falta e baixa os modelos de voz
 ferramentas/novo_video.sh <nome>                                  # cria videos/<nome>/ a partir do modelo
 python3 ferramentas/voz_guia.py videos/<nome> modelos/voz.onnx    # voz provisória, a partir de cenas.md
-python3 ferramentas/tempos_da_voz.py videos/<nome> narracao.mp3 modelos/whisper   # OU a voz de verdade: acha o tempo de cada palavra
+python3 ferramentas/tempos_da_voz.py videos/<nome> narracao.mp3   # OU a voz de verdade: acha o tempo de cada palavra
 ferramentas/fazer.sh <nome> 960 rascunho/                         # compila, som, planos, montagem, folhas e conferência
 ferramentas/fazer.sh <nome> 1920 final/                           # final
 ```

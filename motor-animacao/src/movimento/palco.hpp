@@ -31,6 +31,8 @@ struct Palco {
     if (e <= .25f) return;
     Peca& q = ov.add(f.texto(s, c, a, giro(g, c, {}, e)), cor, 0); q.toon = false;
   }
+  // onde um ponto do mundo cai na tela (1080 de largura, Y negativo para baixo). Chame depois de definir cam; a legenda ocupa y de -1070 a -1170
+  V2 naTela(V3 p) const { Camera k; k.o = cam.o; k.yaw = cam.yaw; k.pitch = cam.pitch; k.fov = cam.fov; k.W = 1080; k.H = 1920; k.pronta(); V3 q = k.projeta(p); return {q.x, -q.y}; }
   void pino(V2 c, float k) {
     if (k <= .02f) return;
     auto P = [&](float x, float y) { return c + V2{x, y} * k; };
@@ -56,7 +58,7 @@ struct Palco {
       }
       std::vector<Bl> r; for (int b = n; b > 0; b = de[b]) r.push_back({std::vector<Palavra>(w.begin() + de[b], w.begin() + b)}); bl.insert(bl.end(), r.rbegin(), r.rend());
     };
-    std::vector<Palavra> at; for (auto& c : T.c) { for (auto& w : c.w) { at.push_back(w); char u = w.p.back(); if (u == '.' || u == ',' || u == ':' || u == '?') { frase(at); at.clear(); } } if (!at.empty()) frase(at); at.clear(); }
+    std::vector<Palavra> at; for (auto& c : T.c) { for (auto& w : c.w) { at.push_back(w); char u = w.p.back(); if (u == '.' || u == ',' || u == ':' || u == '?' || u == '!') { frase(at); at.clear(); } } if (!at.empty()) frase(at); at.clear(); }
     for (size_t k = 0; k < bl.size(); k++) {
       float a = k ? bl[k].w[0].i : 0, b = k + 1 < bl.size() ? min(bl[k + 1].w[0].i, bl[k].w.back().f + .35f) : T.total; if (ta < a - .001f || ta >= b - .001f) continue;
       float alt = 76, esp = 22, tot = 0; std::vector<float> l; auto med = [&] { l.clear(); tot = esp * (bl[k].w.size() - 1); for (auto& w : bl[k].w) { l.push_back(larg(limpa(w.p), alt)); tot += l.back(); } }; med(); if (tot > 830) { esp *= 830 / tot; alt *= 830 / tot; med(); }

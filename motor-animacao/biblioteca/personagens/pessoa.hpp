@@ -22,13 +22,14 @@ inline Textura listras(V3 b, float passo = 9) { return [=](V2 p, V3 c) { return 
 inline Textura poa(V3 b, float passo = 9) { return [=](V2 p, V3 c) { int l = (int)std::floor(p.y / passo); V2 q{(fractf(p.x / passo + (l & 1) * .5f) - .5f) * passo, (fractf(p.y / passo) - .5f) * passo}; return (len(q) < passo * .20f ? b : c) * (.97f + .05f * ruido(p.x * 3, p.y * 3)); }; }
 inline Textura xadrezado(V3 b, float passo = 11) { return [=](V2 p, V3 c) { float k = .5f * (fractf(p.x / passo) < .5f) + .5f * (fractf(p.y / passo) < .5f); return mix(c, b, k * .8f) * (.97f + .05f * ruido(p.x * 3, p.y * 3)); }; }
 
-enum Cabelo { CURTO, LONGO, COQUE, CACHEADO, CARECA };
+enum Cabelo { CURTO, LONGO, COQUE, CACHEADO, CARECA, CHANEL };   // CHANEL: curto na altura do queixo, com as pontas viradas para fora
 enum Chapeu { SEM_CHAPEU, PALHINHA, BONE };
 struct Visual {
   V3 pele = hex(0xffffff), roupa = hex(0xe2502f), gola = hex(0xf0693f), calca = hex(0x2f4a86), sapato = hex(0x8a5128), cabelo = hex(0x5b3a22), chapeuCor = hex(0xf0cf7c), fita = hex(0x1f8f86), oculosCor = hex(0x222428), barra = hex(0x5f7dbd), sobrancelha = hex(0x2c1a10);
   Textura estampa = floral; Cabelo corte = CURTO; Chapeu chapeu = PALHINHA;
   bool camisaAberta = true;   // gola, botões e bolso; false = camiseta ou vestido
   bool vestido = false, bigode = true, barba = false, oculos = false, cilios = false, brinco = false;
+  bool avental = false, lenco = false; V3 aventalCor = hex(0x1fa39a), aventalBarra = hex(0xfdf6e8), lencoCor = hex(0x1fa39a), lencoBarra = hex(0xbfe9e2);   // avental com peitilho e bolso; lenço amarrado de lado no alto da cabeça
 };
 
 inline Desenho pessoa(const Visual& v, const PoseNilo& o) {
@@ -50,6 +51,10 @@ inline Desenho pessoa(const Visual& v, const PoseNilo& o) {
   if (v.corte == LONGO) juba({{0, 181}, {-20, 177}, {-30, 162}, {-32, 140}, {-34, 116}, {-37, 96}, {-24, 92}, {-12, 98}, {12, 98}, {24, 92}, {37, 96}, {34, 116}, {32, 140}, {30, 162}, {20, 177}});
   if (v.corte == COQUE) { if (!comChapeu) juba({{0, 176}, {-10, 180}, {-14, 189}, {-9, 198}, {0, 201}, {9, 198}, {14, 189}, {10, 180}}); juba({{0, 181}, {-20, 177}, {-28, 163}, {-28, 146}, {-22, 134}, {22, 134}, {28, 146}, {28, 163}, {20, 177}}); }
   if (v.corte == CACHEADO) { std::vector<V2> p; for (int k = 0; k < 26; k++) { float a = 2 * PI * k / 26, r = k & 1 ? 1.f : .87f; p.push_back({41 * r * std::cos(a), 157 + 36 * r * std::sin(a)}); } juba(p); }
+
+  if (v.corte == CHANEL) juba({{0, 181}, {-19, 178}, {-30, 166}, {-34, 152}, {-38, 141}, {-43, 135}, {-35, 130}, {-23, 131}, {-12, 134}, {12, 134}, {23, 131}, {35, 130}, {43, 135}, {38, 141}, {34, 152}, {30, 166}, {19, 178}});
+  auto panoLenco = listras(v.lencoBarra, 5.2f);
+  if (v.lenco && !comChapeu) for (int k = 0; k < 2; k++) { Peca& p = d.add(k ? mancha({{15, 180}, {21, 187}, {31, 190}, {40, 187}, {33, 182}, {24, 176}}, tc) : mancha({{13, 181}, {12, 190}, {17, 199}, {25, 204}, {25, 194}, {20, 182}}, tc), v.lencoCor); p.tex = preso(panoLenco, tc); p.volume = 2; }   // pontas do nó, de um lado só
 
   // pernas e sapatos
   for (int s = -1; s <= 1; s += 2) {
@@ -77,6 +82,14 @@ inline Desenho pessoa(const Visual& v, const PoseNilo& o) {
   { Peca& p = d.add(poli({{-19, 100}, {-7.5f, 100}, {-7.5f, 89}, {-13.2f, 86}, {-19, 89}}, tb), CAMISA, 2.4f); p.tex = preso(camisaTex, tb); p.silhueta = false; p.volume = 1.5f; }
   } else { Peca& g = d.add(tubo({{-13, 124}, {-8, 117}, {0, 114.5f}, {8, 117}, {13, 124}}, 1.9f, 1.9f, tb), v.gola, 2.4f); g.silhueta = false; g.volume = .8f; g.recorte = {tr}; }
   d.risco(tubo({{-24, 66}, {-16, 63}, {-11, 64}}, .4f, .25f, tb)); d.risco(tubo({{23, 72}, {15, 67.5f}}, .4f, .25f, tb));
+  if (v.avental) {   // preso ao tronco; o bolso e a barra dão leitura de longe
+    for (int s = -1; s <= 1; s += 2) { Peca& a = d.add(tubo({{s * 12.f, 104}, {s * 13.5f, 113}, {s * 12.f, 123}}, 1.9f, 1.9f, tb), v.aventalBarra, 2.2f); a.silhueta = false; a.volume = .8f; a.recorte = {tr}; a.projeta = {cab}; a.desl = {4, -7}; }
+    Peca& sa = d.add(mancha({{-24.5f, 77}, {-28, 58}, {-30, 40}, {-15, 36.5f}, {0, 35.8f}, {15, 36.5f}, {30, 40}, {28, 58}, {24.5f, 77}, {0, 79}}, giro(o.corpo * .7f, {0, 60})), v.aventalCor); sa.tex = preso(lisa(), tb); sa.volume = 6; Forma saia = sa.f;
+    { Peca& b = d.risco(tubo({{-31, 43.5f}, {-15, 40.3f}, {0, 39.6f}, {15, 40.3f}, {31, 43.5f}}, 1.5f, 1.5f, giro(o.corpo * .7f, {0, 60})), v.aventalBarra); b.recorte = {saia}; }
+    { Peca& p = d.add(caixa2({0, 92}, 15.5f, 14.5f, 3, tb), v.aventalCor); p.tex = preso(lisa(), tb); p.silhueta = false; p.volume = 4; p.projeta = {cab}; p.desl = {4, -7}; }
+    { Peca& p = d.add(caixa2({0, 77.5f}, 25.6f, 2.5f, 1, tb), v.aventalBarra, 2.4f); p.silhueta = false; p.volume = 1; p.recorte = {tr}; }
+    { Peca& p = d.add(mancha({{-11, 68}, {-11.5f, 57}, {-9, 52.5f}, {0, 51.5f}, {9, 52.5f}, {11.5f, 57}, {11, 68}, {0, 67.4f}}, tb), v.aventalCor, 2.4f); p.silhueta = false; p.volume = 1.6f; d.risco(tubo({{-10.6f, 64.8f}, {0, 64.3f}, {10.6f, 64.8f}}, .4f, .4f, tb), v.aventalBarra); }
+  }
   // mão na cintura
   { V2 m = o.maoE; Peca& p = d.add(mancha({m + V2{-5, 2}, m + V2{-2, 6}, m + V2{5, 4}, m + V2{8, -1}, m + V2{5, -5}, m + V2{-2, -5}}), PELE); p.volume = 1.6f; Forma mf = p.f; for (int i = 0; i < 3; i++) d.risco(tubo({m + V2{8.4f - i * .5f, 1.4f - i * 2.1f}, m + V2{3.5f, 1.2f - i * 1.9f}}, .38f, .25f)).recorte = {mf}; }
 
@@ -99,6 +112,11 @@ inline Desenho pessoa(const Visual& v, const PoseNilo& o) {
   if (v.corte == CARECA) d.risco(oval({-9, 168}, 5, 2.2f, tc, 25), hex(0xe9eefb));
   if (v.corte == LONGO || v.corte == COQUE) { Peca& p = d.add(mancha({{-25, 150}, {-27, 164}, {-19, 177}, {-2, 181}, {17, 178}, {27, 165}, {25.5f, 149}, {22.5f, 160}, {12, 167.5f}, {-4, 171}, {-15, 165.5f}, {-22, 158}}, tc), BIG); p.tex = preso(fio(.5f, .9f, 1.2f, .26f), tc); p.volume = 3; }
   if (v.corte == CACHEADO) { std::vector<V2> q{{-25, 154}, {-31, 163}, {-26, 172}, {-19, 179}, {-9, 180}, {0, 185}, {10, 180}, {20, 179}, {27, 171}, {31, 163}, {25, 154}, {21, 162}, {15, 163.5f}, {10, 168.5f}, {3, 166.5f}, {-4, 169.5f}, {-10, 165.5f}, {-17, 166}, {-20, 160.5f}}; Peca& p = d.add(mancha(q, tc), BIG); p.tex = preso(fio(.3f, .3f, .8f, .22f), tc); p.volume = 3; }
+  if (v.corte == CHANEL && !comChapeu) {   // franja de lado; deixa as sobrancelhas livres
+    Peca& p = d.add(mancha({{-25, 148}, {-28.5f, 161}, {-21, 175}, {-3, 181}, {16, 178.5f}, {28, 165}, {25.5f, 148}, {21.5f, 161}, {12, 169.5f}, {-1, 167.5f}, {-13, 163.8f}, {-22, 160.5f}}, tc), BIG); p.tex = preso(fio(.6f, .8f, 1.2f, .26f), tc); p.volume = 3; }
+  if (v.lenco && !comChapeu) {   // faixa e nó
+    Peca& p = d.add(mancha({{-28.5f, 163}, {-24, 175}, {-10, 182.5f}, {4, 184}, {18, 180.5f}, {28.5f, 166}, {25.5f, 163.5f}, {16, 173.5f}, {3, 177}, {-10, 175.5f}, {-20.5f, 169}, {-25.5f, 161}}, tc), v.lencoCor); p.tex = preso(panoLenco, tc); p.volume = 2;
+    Peca& n = d.add(oval({16.5f, 179.5f}, 5, 4.4f, tc, -30), v.lencoCor); n.volume = 1.4f; }
   if (!comChapeu && v.corte != CURTO) {}
   else if (!comChapeu) { Peca& p = d.add(mancha({{-24.5f, 158}, {-25, 168}, {-17, 177.5f}, {-3, 179.5f}, {12, 179}, {23, 171}, {24.5f, 158}, {17, 165}, {4, 168}, {-10, 166.5f}}, tc), BIG); p.tex = preso(fio(.3f, 1, 1.3f, .30f), tc); p.volume = 3; }
   else if (v.chapeu == BONE) {

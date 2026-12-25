@@ -20,6 +20,8 @@ Metros. X para a direita, Y para cima, Z para longe da câmera. Chão em y = 0. 
 
 Tela: 1080 × 1920, com Y **negativo para baixo** e origem no alto. Rosto perto de y -650 a -900, legenda em -1120, PIN em -330. Deixe livres os 220 px do alto e os 350 de baixo, onde o aplicativo põe botões, e não encoste texto na direita abaixo de -1100.
 
+**A legenda não pode cair no rosto.** Ela ocupa a faixa de -1070 a -1170. `V2 r = P.naTela({x, 1.5f, z});` diz onde o rosto (altura 1,5) cai com a câmera do momento; mantenha `r.y` acima de -980 ou abaixo de -1290. Num rosto próximo, câmera a 1,36 m com inclinação perto de -4 resolve. Olhando de baixo, passe de 20 graus, para o rosto ficar abaixo da legenda.
+
 Transformações: `mover(x,y,z)`, `girarX/Y/Z(graus)`, `escala(x,y,z)`, combinadas com `*`. `Lugar l(b, transformação);` vale até a chave `}` fechar.
 
 ## Movimento
@@ -37,7 +39,7 @@ Tudo no quadro deve se mover um pouco, mas uma coisa de cada vez chama a atenç�
 `P.cam = misto(vistaA, vistaB, .55f * u + .45f * t / D);` com `Vista {posição, giro, inclinação, abertura}`, abertura 55. A parte `t / D` garante que ela nunca pare. Rosto próximo: câmera a 1,5 m de altura e z perto de 1,3. Corpo inteiro: z perto de 0 a -0,5 com altura 1,1. Plano alto: y 7 a 11 e inclinação -10 a -20.
 
 ## Atores
-`P.ator(desenho, {x, y, z}, raioDaSombra, graus, {larg, alt}, tamanho)`. Use `{1 - .03f*k, 1 + .04f*k}` para esticar no pulo. Criança: tamanho .7. Dois atores: afaste ao menos 0,85 m em x, ou use z diferente.
+`P.ator(desenho, {x, y, z}, raioDaSombra, graus, {larg, alt}, tamanho)`. Use `{1 - .03f*k, 1 + .04f*k}` para esticar no pulo. Criança: tamanho .7. Dois atores: afaste ao menos 0,85 m em x, ou use z diferente. Quem fica na frente é decidido pelos pés: com câmera inclinada mais de 12 graus, alguém logo atrás de uma grade ou mesa pode aparecer na frente dela. Recue o ator de 0,25 a 0,6 m e confira.
 
 Objeto na mão: desenhe no próprio `Desenho d = pessoa(v, p); notaNaMao(d, p.maoE + V2{-1, 3}, 20); P.ator(d, ...)`.
 
@@ -58,11 +60,14 @@ Objeto na mão: desenhe no próprio `Desenho d = pessoa(v, p); notaNaMao(d, p.ma
 | `fachadaBanco(b, M, N)` | banco; some `portaGiratoria(b, M, angulo)` em z = 4.9 |
 | `orla(P.c, P.M, primeiroPlano, comKombi)` | orla de Maceió, mar, coqueiros, prédios |
 | `terraco(b, M, N, altura)` | cobertura; combine com `orla` |
+| `esquina(b, M, N, F, FEIRA)`, `OBRA` ou `PREDIO` | a mesma esquina em três épocas. Precisa de `#include "../../biblioteca/cenarios/feira.hpp"`; veja `videos/neide/planos.hpp` |
 
 `b` é `P.c.malha`, `M` é `P.M`, `N` é `P.N`.
 
 ## Objetos
 `mesa(b,M,hx,hz,h)` `cadeira(b,M)` `nota(b,N,torce,sem)` `moeda(b,N,r)` `pilha(b,N,n,r,sem)` `xicara(b,M)` `geladeira(b,M,N)` `lustre(b,M,bal)` `calculadora(b,N)` `pizza(b,M,N,[&](int f){return 0.f;})` (10 fatias) `cama(b,M,N)` `casinha(b,M,N,cor,larg,porta)` `placaAluguel(b,M,N,h,ang)` `placaVendido(b,M)` `seta(b,M,h)` `balaoCasa(b,M,cheio)` `predio(b,M,larg,prof,andares,sem,reboco,faixa,detalhe)` `caixaMudanca(b,M,{x,y,z},etiqueta)` `abajur(b,M)` `vasoEspada(b,M,sem)` `coqueiro(b,M,alt,incl,sem)` `arbusto(b,M,r,sem)` `kombi(b,M)` `carrinhoCoco(b,M)` `banco(b,M)` (de praça) `poste(b,M)` `jangada(b,M)`
+
+Em `objetos/feira.hpp`: `bancaFeira(b,M,F)` `caixoteFrutas(b,M,fruta,hx,hz,nx,nz,r,sem)` `manga(b,F,r)` `cestoNaCorda(b,M,F,alto,cheio)` `tapume(b,F,M,x0,x1,h)` e, no desenho do personagem, `mangaNaMao(d, p.maoD)`.
 
 ## Objeto novo
 Escreva como função em `biblioteca/objetos/`, na origem, com cores da paleta (`M.coral, M.turq, M.ouro, M.navy, M.creme, M.branco, M.madeira, M.folha, M.metal, M.preto, M.azul, M.vidro, M.tecido, M.papelao`…):
@@ -72,7 +77,14 @@ inline void mala(Malha& b, const Mats& M) {
   b.novoObjeto(); b.mat = M.metal; b.tubo({{-.08f, .58f, 0}, {-.08f, .72f, 0}, {.08f, .72f, 0}, {.08f, .58f, 0}}, [](float) { return .012f; }, 8);
 }
 ```
-Também há `b.esfera(centro, raio, divisões)`, `b.torno(perfil {{raio, altura}…}, lados, base)`, `prisma(b, polígono, z0, z1)` e `retangulo`. `b.novoObjeto()` antes de cada peça cria o contorno entre elas. Cantos arredondados e proporção exagerada combinam com o traço; miudeza some.
+Também há `b.esfera(centro, raio, divisões)`, `b.torno(perfil {{raio, altura}…}, lados, base)`, `prisma(b, polígono, z0, z1)` e `retangulo`. `b.novoObjeto()` antes de cada peça cria o contorno entre elas. Cantos arredondados e proporção exagerada combinam com o traço; miudeza some. Fumaça e poeira feitas de esferas parecem ovos: prefira outra ideia.
+
+Para usar no vídeo, some o `#include "../../biblioteca/objetos/<arquivo>.hpp"` no alto de `planos.hpp`. Se precisar de cor fora da paleta, crie o material no `montar` e guarde o número para o quadro, porque cada plano monta o seu mundo:
+```cpp
+auto cor = std::make_shared<int>();
+add(0, [=](Palco& P) { *cor = P.c.material({PINTURA, hex(0x4f86c6), hex(0), 1, true, -1}); },
+    [=](Palco& P, float t, float D) { P.c.movel.novoObjeto(); P.c.movel.mat = *cor; /* peças */ });
+```
 
 ## Receitas
 **Cai e bate:** `const float B = .3f; float q = t - B;` altura `q < 0 ? y0 + 1.9f*(1-(t/B)*(t/B)) : y0`; depois `P.cam.pitch += impacto(q, 2.f)` e susto do personagem enquanto `q < .6f`.
