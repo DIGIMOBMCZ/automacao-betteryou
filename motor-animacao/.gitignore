@@ -1,5 +1,14 @@
 quadro
 !quadro.cpp
 filme
+elenco
+!elenco.cpp
 *.wav
 *.mkv
+__pycache__/
+planos.json
+modelos/
+saida/
+rascunho/
+final/
+*.skill

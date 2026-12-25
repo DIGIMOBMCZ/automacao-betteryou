@@ -109,7 +109,7 @@ struct Fonte {
   // Texto centrado em c, com altura de caixa alta `alt`
   Forma texto(const std::string& s, V2 c, float alt, const T2& t = {}, float* larg = nullptr) const {
     std::vector<int> cp; for (size_t i = 0; i < s.size();) { unsigned char b = s[i]; int n = b < 128 ? 1 : b < 224 ? 2 : 3; int v = n == 1 ? b : n == 2 ? b & 31 : b & 15; for (int k = 1; k < n; k++) v = v << 6 | (s[i + k] & 63); cp.push_back(v); i += n; }
-    int x0, y0, x1, y1; stbtt_GetCodepointBox(&f, 'H', &x0, &y0, &x1, &y1); float k = alt / y1; Forma r; float x = 0;
+    int x0 = 0, y0 = 0, x1 = 0, y1 = 1; stbtt_GetCodepointBox(&f, 'H', &x0, &y0, &x1, &y1); float k = alt / y1; Forma r; float x = 0;
     for (size_t i = 0; i < cp.size(); i++) {
       stbtt_vertex* v; int n = stbtt_GetCodepointShape(&f, cp[i], &v); std::vector<V2> a; V2 u{};
       auto P = [&](float px, float py) { return V2{x + px * k, py * k}; };

@@ -3,7 +3,7 @@
 #include "tempos.hpp"
 #include "curvas.hpp"
 #include "../../biblioteca/cenarios/palco.hpp"
-#include "../../biblioteca/personagens/nilo.hpp"
+#include "../../biblioteca/personagens/elenco.hpp"
 #include "../../biblioteca/personagens/caramelo.hpp"
 #include "../../biblioteca/personagens/dono.hpp"
 #include "../../biblioteca/personagens/deitados.hpp"
@@ -23,6 +23,10 @@ struct Palco {
   void vida(PoseNilo& p, float fase = 0) const { p.respira = std::sin((ta + fase) * 2.6f); p.cabeca += 1.3f * std::sin((ta + fase) * 1.9f); p.rosto.pisca = pisca(fase); }
   Peca& letra(const std::string& s, V2 p, float a, V3 cor, float linha = 0) { Peca& q = ov.add(f.texto(s, p, a), cor, linha); q.toon = false; return q; }
   float larg(const std::string& s, float a) const { float l; f.texto(s, {}, a, {}, &l); return l; }
+  // textos do cenário: troca o que está escrito num material de imagem (ex.: escreve(N.aluguel, "VENDE-SE")) ou numa tela da calculadora
+  void escreveImg(int img, const std::string& s, float margem = .08f) { Imagem& i = c.imgs[img]; i = f.carimbo(s, i.w, i.h, margem); }
+  void escreve(int mat, const std::string& s, float margem = .08f) { escreveImg(c.mats[mat].img, s, margem); }
+  int placa(const std::string& s, uint32_t fundo, uint32_t tinta, int w = 800, int h = 316, float margem = .08f) { c.imgs.push_back(f.carimbo(s, w, h, margem)); return c.material({IMAGEM, hex(fundo), hex(tinta), 1, true, (int)c.imgs.size() - 1}); }
   void selo(const std::string& s, V2 c, float a, V3 cor, float g, float e) {   // texto com contorno, giro e pulo
     if (e <= .25f) return;
     Peca& q = ov.add(f.texto(s, c, a, giro(g, c, {}, e)), cor, 0); q.toon = false;

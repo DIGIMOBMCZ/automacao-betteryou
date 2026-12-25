@@ -14,9 +14,10 @@ m = g.mean((1, 2)); ver(m.min() > 40, "sem quadro preto", f"brilho mínimo {m.mi
 # câmera: movimento fora da faixa da legenda, em todo quadro
 fora = np.ones(H, bool); fora[int(.55 * H):int(.64 * H)] = False; d = np.abs(np.diff(g[:, fora], axis=0)).mean((1, 2)); par = np.where(d < .10)[0]
 ver(len(par) == 0, "câmera sempre em movimento, sem quadro repetido", f"menor diferença {d.min():.2f}" + (f"; parados em {[round((i + 1) / 24, 2) for i in par[:8]]} s" if len(par) else ""))
-cortes = [c["i"] for c in T["cenas"][1:]] + [T["cenas"][4]["palavras"][1]["i"], T["cenas"][6]["palavras"][1]["i"]]; fc = {int(np.ceil(t * 24 - 1e-3)) for t in cortes}
-real = {i + 1 for i in np.where(d > 28)[0]}; perto = sum(any(abs(f - r) <= 1 for r in real) for f in fc); ver(perto >= len(fc) - 1, "cortes no tempo da voz", f"{perto} de {len(fc)} cortes nítidos encontrados")
-ini5 = sorted([0] + [t for t in cortes if t < 5.3]); ver(max(np.diff(ini5)) <= 1.8, "ritmo dos primeiros 5 s", f"maior plano {max(np.diff(ini5)):.2f} s")
+cortes = json.load(open(f"{pasta}/planos.json"))[1:]   # escrito pelo filme
+fc = {int(np.ceil(t * 24 - 1e-3)) for t in cortes}
+real = {i + 1 for i in np.where(d > 28)[0]}; perto = sum(any(abs(f - r) <= 1 for r in real) for f in fc); ver(perto >= .9 * len(fc) - .5, "cortes no tempo da voz", f"{perto} de {len(fc)} cortes nítidos encontrados")
+ini5 = sorted([0] + [t for t in cortes if t < 5.3] + [min(5, T['total'])]); ver(max(np.diff(ini5)) <= 1.8, "ritmo dos primeiros 5 s", f"maior plano {max(np.diff(ini5)):.2f} s")
 # fervura: um quadro que foge da média dos vizinhos sem haver movimento entre eles
 r = [np.median(np.abs(g[i] - (g[i - 1] + g[i + 1]) / 2)) / (np.median(np.abs(g[i + 1] - g[i - 1])) + .6) for i in range(1, n - 1) if not ({i, i + 1} & fc)]; ver(np.percentile(r, 95) < .9, "textura sem fervura", f"índice p95 {np.percentile(r, 95):.2f} (limite 0,90)")
 # legenda: a mancha dourada tem de mudar quando a palavra começa

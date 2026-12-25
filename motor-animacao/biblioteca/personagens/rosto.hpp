@@ -25,7 +25,7 @@ inline void olhos(Desenho& d, const Rosto& r, const T2& t, float dx, float y) {
     if (r.olho == DESCONFIADO) d.risco(tubo({c + V2{-5, ry}, c + V2{5, ry}}, .9f, .9f, t));
   }
 }
-inline void boca(Desenho& d, const Rosto& r, const T2& t, V2 c) {
+inline void boca(Desenho& d, const Rosto& r, const T2& t, V2 c, V3 traco = hex(0x111111)) {
   float abre = r.abre;
   if (r.boca == FELIZ || r.boca == ASSUSTADO) {
     bool f = r.boca == FELIZ; float h = (f ? 8.8f : 9.5f) * abre;
@@ -36,6 +36,6 @@ inline void boca(Desenho& d, const Rosto& r, const T2& t, V2 c) {
     Peca& lin = d.add(b, {}, 3); lin.toon = lin.silhueta = false; lin.alfa = 0;
   } else {
     float k = r.boca == TRISTE || r.boca == BRAVO ? -3.f : r.boca == DESCONFIADO ? .6f : 1.f;
-    d.risco(tubo({c + V2{-7, k}, c + V2{0, r.boca == DESCONFIADO ? -.4f : 0}, c + V2{7, r.boca == DESCONFIADO ? 2.6f : k}}, .9f, .9f, t));
+    d.risco(tubo({c + V2{-7, k}, c + V2{0, r.boca == DESCONFIADO ? -.4f : 0}, c + V2{7, r.boca == DESCONFIADO ? 2.6f : k}}, .9f, .9f, t), traco);
   }
 }
