@@ -1,0 +1,106 @@
+{
+ "titulo": "Vídeo de prova: ninguém editou este vídeo",
+ "formato": "9:16",
+ "local": "Sua cidade",
+ "cenas": [
+  {
+   "fala": "A grande _verdade_ é que / você não precisa / saber !EDITAR!",
+   "fundo": "noite",
+   "obj": {
+    "tipo": "timeline",
+    "em": 0,
+    "risca": 10,
+    "titulo": "editor de vídeo"
+   },
+   "vira": {
+    "em": 10,
+    "fundo": "gelo"
+   }
+  },
+  {
+   "fala": "Este *vídeo* aqui / _ninguém_ editou.",
+   "fundo": "mar",
+   "obj": {
+    "tipo": "quadros",
+    "n": 15,
+    "em": 2
+   }
+  },
+  {
+   "fala": "Entrou um *texto* / de poucas linhas.",
+   "fundo": "noite",
+   "obj": {
+    "tipo": "janela",
+    "em": 2,
+    "titulo": "roteiro.txt",
+    "cps": 46,
+    "texto": "Este **vídeo** aqui\nninguém editou.\nEntrou um **texto**\nde poucas linhas."
+   }
+  },
+  {
+   "fala": "O !CLAUDE! / transformou em *código.*",
+   "fundo": "preto",
+   "obj": {
+    "tipo": "janela",
+    "em": 3,
+    "titulo": "motor.js",
+    "cps": 70,
+    "texto": "**seek**(t => {\n  palavra.**entra**(voz.i)\n  camera.**anda**(t)\n  cartao.**gira**(t)\n})"
+   }
+  },
+  {
+   "fala": "E o computador desenhou / *quadro* por *quadro.*",
+   "fundo": "gelo",
+   "obj": {
+    "tipo": "numero",
+    "em": 2,
+    "ate": "quadros",
+    "rotulo": "imagens, uma por uma"
+   }
+  },
+  {
+   "fala": "Quem manda é a !VOZ!, / cada palavra entra / na _hora_ _certa._",
+   "fundo": "noite",
+   "obj": {
+    "tipo": "onda",
+    "em": 5
+   },
+   "vira": {
+    "em": 6,
+    "fundo": "gelo"
+   }
+  },
+  {
+   "fala": "São *três* passos: / ideia, roteiro e voz.",
+   "fundo": "mar",
+   "obj": {
+    "tipo": "lista",
+    "em": 4,
+    "itens": [
+     "Ideia",
+     "Roteiro",
+     "Voz"
+    ],
+    "passos": [
+     4,
+     5,
+     7
+    ]
+   }
+  },
+  {
+   "fala": "Comenta !VÍDEO! / que eu te mostro / o _próximo._",
+   "fundo": "preto",
+   "obj": {
+    "tipo": "janela",
+    "em": 2,
+    "titulo": "comentários",
+    "cps": 6,
+    "texto": "**VÍDEO**"
+   }
+  }
+ ],
+ "pronuncia": {
+  "CLAUDE": "clód"
+ }
+}

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Gigante;src:url(fontes/archivo-black-latin-400-normal.woff2)}
+@font-face{font-family:Texto;font-weight:400;src:url(fontes/inter-latin-400-normal.woff2)}
+@font-face{font-family:Texto;font-weight:800;src:url(fontes/inter-latin-800-normal.woff2)}
+@font-face{font-family:Serifa;src:url(fontes/playfair-display-latin-700-italic.woff2)}
+@font-face{font-family:Mono;src:url(fontes/jetbrains-mono-latin-500-normal.woff2)}
+/* Troque a identidade aqui ou em "tema" no cenas.json. Não use as cores do canal de referência. */
+:root{--noite:#04262b;--noite2:#0b6a70;--mar:#0a7f86;--mar2:#13aeb0;--gelo:#eef8f6;--gelo2:#b9dfdc;--preto:#020c0e;--destaque:#ffb627;--claro:#f4fffd;--escuro:#04262b;--brilho:#4fe3df}
+*{box-sizing:border-box;margin:0}
+body{overflow:hidden;background:#000;font-family:Texto,sans-serif}
+#palco{position:relative;overflow:hidden}
+.cena,.fundo,.cam{position:absolute;inset:0}
+.cena{overflow:hidden;visibility:hidden;color:var(--claro);--caixa:#031a1ee8;--traco:var(--brilho)}
+.cena.gelo{color:var(--escuro)}
+.fundo{inset:-12%}
+.noite .fundo{background:radial-gradient(60% 45% at 85% 88%,var(--noite2),transparent 75%),radial-gradient(120% 90% at 40% 30%,var(--noite) 40%,var(--preto))}
+.mar .fundo{background:radial-gradient(80% 60% at 60% 45%,var(--mar2),var(--mar) 55%,var(--noite))}
+.gelo .fundo{background:radial-gradient(75% 65% at 50% 45%,#fff,var(--gelo) 50%,var(--gelo2))}
+.preto .fundo{background:radial-gradient(60% 40% at 70% 75%,#07363b,var(--preto) 75%)}
+.grade::after{content:"";position:absolute;inset:0;opacity:.16;background-image:linear-gradient(currentColor 1.5px,transparent 1.5px),linear-gradient(90deg,currentColor 1.5px,transparent 1.5px);background-size:90px 90px}
+.texto{position:absolute;line-height:1.12;letter-spacing:-.02em}
+.linha{white-space:nowrap;transform-origin:0 50%}
+.p{display:inline-block;margin-right:.26em;will-change:transform;font-size:78px;opacity:0}
+.p.n{color:color-mix(in srgb,currentColor 80%,transparent)}
+.p.forte{font-weight:800;font-size:98px}
+.p.serifa{font-family:Serifa;font-size:122px;color:var(--destaque);margin-right:.2em}
+.gelo .p.serifa{color:#b96a00}
+.p.gig{font-family:Gigante;font-size:196px;letter-spacing:-.045em;line-height:1;margin-right:.14em;text-shadow:0 14px 40px #0006}
+.gelo .p.gig{text-shadow:0 14px 34px #04262b3d}
+.obj{position:absolute;perspective:1900px}
+.cartao{position:absolute;left:0;top:0;transform-style:preserve-3d;border-radius:30px;border:3px solid color-mix(in srgb,var(--traco) 75%,transparent);box-shadow:0 0 46px color-mix(in srgb,var(--traco) 38%,transparent),0 50px 90px #0009;background:var(--caixa);color:var(--claro);overflow:hidden}
+.nu{border:0;background:none;box-shadow:none;overflow:visible;color:inherit}
+.barraj{height:70px;display:flex;align-items:center;gap:13px;padding:0 26px;background:#ffffff12;font:500 27px Mono;color:#ffffffa8}
+.barraj i{width:17px;height:17px;border-radius:9px;background:#ffffff40}.barraj i:first-child{background:var(--destaque)}
+.mono{font:500 50px/1.55 Mono;padding:40px 44px;white-space:pre-wrap}
+.mono b{color:var(--destaque);font-weight:500}
+.cur{display:inline-block;width:.55em;height:1.05em;vertical-align:-.18em;background:var(--destaque)}
+.num{font-family:Gigante;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rot{font-weight:800;font-size:44px}
+.item{display:flex;align-items:center;gap:34px;padding:26px 38px;font-weight:800;font-size:64px;border-radius:26px;background:var(--caixa);border:3px solid color-mix(in srgb,var(--traco) 60%,transparent);color:var(--claro);margin-bottom:26px;box-shadow:0 26px 50px #0006}
+.item em{font:400 48px Gigante;width:88px;height:88px;border-radius:24px;display:grid;place-items:center;background:var(--destaque);color:var(--escuro)}
+.pin{position:absolute;display:flex;align-items:center;gap:12px;font-weight:800;font-size:36px;padding:14px 26px 14px 20px;border-radius:40px;background:#fffffff2;color:#04262b;box-shadow:0 10px 30px #0005;z-index:99}
+.fonte{position:absolute;font:500 23px Mono;opacity:.62}
+</style></head><body><div id="palco"></div>
+<script>
+// as fontes entram antes do motor: ele mede a largura de cada linha
+Promise.all(['16px Gigante','400 16px Texto','800 16px Texto','16px Serifa','16px Mono'].map(f => document.fonts.load(f, 'aç'))).then(() => { const s = document.createElement('script'); s.src = 'motor.js'; document.body.append(s); });
+</script></body></html>
