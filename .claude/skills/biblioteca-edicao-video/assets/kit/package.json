@@ -1,0 +1,1 @@
+{"name": "kit-edicao", "private": true, "dependencies": {"@fontsource/instrument-serif": "^5", "@fontsource/inter": "^5", "@remotion/cli": "^4", "react": "^19", "react-dom": "^19", "remotion": "^4"}, "devDependencies": {"@types/react": "^19", "typescript": "^5"}}
