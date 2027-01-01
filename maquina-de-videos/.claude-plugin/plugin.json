@@ -1,0 +1,5 @@
+{
+  "name": "maquina-de-videos",
+  "version": "0.1.0",
+  "description": "Cria vídeos curtos prontos (roteiro, narração, imagens de banco, legenda e música) a partir de um tema, usando o MoneyPrinterTurbo."
+}
