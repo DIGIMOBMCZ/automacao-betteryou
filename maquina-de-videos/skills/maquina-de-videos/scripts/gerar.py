@@ -22,6 +22,7 @@ import urllib.request
 import unicodedata
 import uuid
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 # Versão testada. Troque só depois de testar outra.
@@ -40,7 +41,8 @@ OPCOES = {
     "musica": ("--bgm-type", "random"),
     "volume_musica": ("--bgm-volume", 0.12),
     "legenda_modo": ("--subtitle-display-mode", "sentence"),
-    "legenda_posicao": ("--subtitle-position", "two_thirds_bottom"),
+    "legenda_posicao": ("--subtitle-position", "custom"),
+    "legenda_altura": ("--custom-position", 68),
     "legenda_fonte": ("--font-name", "BeVietnamPro-Bold.ttf"),
     "legenda_tamanho": ("--font-size", 64),
     "legenda_cor": ("--text-fore-color", "#FFFFFF"),
@@ -129,8 +131,22 @@ def ler_pedido(caminho):
     if fonte != "local" and not p.get("termos_busca"):
         erro("informe 'termos_busca' em inglês, na ordem do roteiro.")
     if not tem_chave(fonte):
-        erro(f"falta a chave grátis de {fonte}. Rode: gerar.py --chave-{fonte}")
+        erro(f"falta a chave de {fonte}. Sem chave, use fonte_imagens 'local' e links em 'materiais'.")
     return p
+
+
+def baixar(url, pasta):
+    """Baixa um clipe do Pexels (link vindo de um conector, sem precisar de chave)."""
+    if not re.fullmatch(r"https://videos\.pexels\.com/[\w./-]+\.mp4", url):
+        erro(f"só aceito links .mp4 de videos.pexels.com: {url}")
+    destino = pasta / url.rsplit("/", 1)[1]
+    if not destino.is_file():
+        pedido = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        parcial = destino.with_suffix(".parcial")
+        with urllib.request.urlopen(pedido, timeout=120) as r, parcial.open("wb") as f:
+            shutil.copyfileobj(r, f)
+        parcial.rename(destino)
+    return destino
 
 
 def gerar(caminho, saida):
@@ -147,7 +163,13 @@ def gerar(caminho, saida):
     for campo, (opcao, padrao) in OPCOES.items():
         cmd.append(f"{opcao}={p.get(campo, padrao)}")
     if p.get("materiais"):
-        arquivos = [(base / m).resolve() for m in p["materiais"]]
+        clipes = MOTOR / "storage" / "clipes-pexels"
+        clipes.mkdir(parents=True, exist_ok=True)
+        with ThreadPoolExecutor(4) as fila:
+            arquivos = list(fila.map(
+                lambda m: baixar(m, clipes) if m.startswith("http") else (base / m).resolve(),
+                p["materiais"],
+            ))
         for a in arquivos:
             if not a.is_file():
                 erro(f"arquivo não encontrado: {a}")

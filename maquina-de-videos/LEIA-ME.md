@@ -14,9 +14,9 @@ A skill `maquina-de-videos` coordena os três e gera o vídeo.
 
 ## Instalar no Windows
 
-1. Crie a chave grátis em https://www.pexels.com/api/
-2. Baixe esta pasta e dê dois cliques em `INSTALAR-NO-WINDOWS.bat`.
-3. Cole a chave quando ele pedir.
+Baixe esta pasta e dê dois cliques em `INSTALAR-NO-WINDOWS.bat`.
+
+As cenas vêm do Pexels pelo conector do vidIQ (1 crédito por busca), sem chave. Quem tiver chave do Pixabay ou do Pexels pode usá-la no lugar.
 
 ## Usar
 
