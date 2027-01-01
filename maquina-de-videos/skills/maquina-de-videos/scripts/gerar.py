@@ -168,8 +168,12 @@ def gerar(caminho, saida):
     nome = re.sub(r"[^\w-]+", "-", sem_acento.lower()).strip("-")[:60] or "video"
     registro = saida / f"{nome}-{tarefa[:8]}.log"
     print(f"Gerando '{p['titulo']}' (alguns minutos). Registro: {registro}", flush=True)
+    # A narração usa WebSocket, que só respeita o proxy da variável WSS_PROXY.
+    amb = dict(os.environ)
+    if proxy := amb.get("HTTPS_PROXY") or amb.get("https_proxy"):
+        amb.setdefault("WSS_PROXY", proxy)
     with registro.open("w", encoding="utf-8") as log:
-        r = subprocess.run(cmd, cwd=MOTOR, stdout=log, stderr=subprocess.STDOUT)
+        r = subprocess.run(cmd, cwd=MOTOR, env=amb, stdout=log, stderr=subprocess.STDOUT)
     bruto = MOTOR / "storage" / "tasks" / tarefa / "final-1.mp4"
     if r.returncode or not bruto.is_file():
         fim = registro.read_text(encoding="utf-8", errors="replace").splitlines()[-25:]
