@@ -27,7 +27,7 @@ O Pexels pausou a emissão de chaves novas (visto em janeiro de 2027). Use, nest
 2. **Conector do vidIQ, sem chave.** Chame `vidiq_find_broll` uma vez por termo (1 crédito por busca, até 4 clipes), com `orientation: "portrait"` e `minDurationSeconds: 5`. Confira o saldo com `vidiq_balance`. Escolha um clipe por cena e ponha os links MP4 em `materiais`, na ordem da narração, com `fonte_imagens: "local"`. Guarde autor e página de cada clipe para os créditos.
 3. **Chave do Pixabay ou do Pexels**, se o usuário tiver: `termos_busca` faz tudo sozinho.
 
-Cada clipe rende `duracao_corte` segundos. Mande clipes suficientes: duração da narração dividida por `duracao_corte`, mais um. Não raspe o site do Pexels com navegador automático.
+Para casar imagem e fala, gere a narração antes, leia os tempos em `subtitle.srt` e corte cada clipe na duração da frase. Sem isso, cada clipe rende `duracao_corte` segundos. Mande clipes suficientes: duração da narração dividida por `duracao_corte`, mais um. Não raspe o site do Pexels com navegador automático.
 
 ## Comandos
 
@@ -67,7 +67,7 @@ Sem `uv`: Windows `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/
 | `musica` | `random` | `none` tira a música |
 | `legenda_modo` | `sentence` | `word_by_word` mostra uma palavra por vez |
 
-Outros campos: `duracao_corte`, `transicao`, `volume_musica`, `legenda_altura` (68 = 68% a partir do topo), `legenda_fonte`, `legenda_tamanho`, `legenda_cor`.
+Outros campos: `duracao_corte`, `transicao`, `volume_musica`, `legenda_altura` (68 = 68% a partir do topo), `legenda_fonte`, `legenda_tamanho`, `legenda_contorno`, `legenda_cor`.
 
 ## Regras
 

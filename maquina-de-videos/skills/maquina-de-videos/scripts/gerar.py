@@ -44,7 +44,8 @@ OPCOES = {
     "legenda_posicao": ("--subtitle-position", "custom"),
     "legenda_altura": ("--custom-position", 68),
     "legenda_fonte": ("--font-name", "BeVietnamPro-Bold.ttf"),
-    "legenda_tamanho": ("--font-size", 64),
+    "legenda_tamanho": ("--font-size", 60),
+    "legenda_contorno": ("--stroke-width", 5),
     "legenda_cor": ("--text-fore-color", "#FFFFFF"),
 }
 EXTRAS = {"titulo", "roteiro", "termos_busca", "materiais", "audio", "local"}
