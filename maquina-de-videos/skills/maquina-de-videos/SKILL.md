@@ -71,7 +71,7 @@ Outros campos: `duracao_corte`, `transicao`, `volume_musica`, `legenda_altura` (
 
 ## Regras
 
-- Chave de API nunca vai na conversa. No computador, o usuário roda `gerar.py --chave-pixabay` (ou `--chave-pexels`) no terminal dele e cola lá.
+- Chave de API nunca vai na conversa. No computador, o usuário roda `gerar.py --chave-pixabay` (ou `--chave-pexels`) no terminal dele e cola lá. Ou abre `CONECTAR-PIXABAY.bat`. Na nuvem, a chave entra nas configurações do ambiente como variável `PIXABAY_API_KEY` e vale a partir de uma sessão nova.
 - O script só aceita fontes gratuitas. Geradores pagos exigem decisão explícita do usuário.
 - Imóvel, produto ou pessoa específica: peça as fotos reais e use `fonte_imagens: "local"`. Imagem de banco não pode passar por imóvel anunciado.
 - As músicas que vêm com o motor não têm licença documentada. Para anúncio pago, use `"musica": "none"` e adicione a trilha no Instagram ou no gerenciador.

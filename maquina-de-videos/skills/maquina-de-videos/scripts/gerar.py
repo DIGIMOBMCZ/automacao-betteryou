@@ -234,6 +234,11 @@ def main():
     for fonte in ("pexels", "pixabay"):
         if getattr(o, f"chave_{fonte}"):
             gravar_chave(fonte, getpass.getpass(f"Cole a chave do {fonte} e aperte Enter: ").strip())
+    # Na nuvem, a chave pode vir de uma variável do ambiente.
+    for fonte in ("pexels", "pixabay"):
+        chave = os.environ.get(f"{fonte.upper()}_API_KEY", "").strip()
+        if chave and not tem_chave(fonte):
+            gravar_chave(fonte, chave)
     if o.checar or o.instalar:
         print(f"Motor: {MOTOR}")
         for fonte in ("pexels", "pixabay"):
